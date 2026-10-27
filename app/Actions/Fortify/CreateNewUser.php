@@ -32,7 +32,7 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $input['password'],
         ]);
 
-        $user->forceFill(['role' => $input['role']])->save();
+        $user->forceFill(['role' => $input['role'], 'is_active' => true])->save();
 
         return $user;
     }

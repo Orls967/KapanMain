@@ -68,16 +68,24 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         for ($i = 0; $i < 5; $i++) {
-            $this->post(route('login.store'), [
+            $this->from(route('login'))->post(route('login.store'), [
                 'email' => $user->email,
                 'password' => 'wrong-password',
-            ]);
+            ])
+                ->assertRedirect(route('login'))
+                ->assertSessionHasErrors(['email' => trans('auth.failed')]);
         }
 
-        $this->post(route('login.store'), [
+        $response = $this->from(route('login'))->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'password',
-        ])->assertTooManyRequests();
+        ]);
+
+        $response->assertRedirect(route('login'))->assertSessionHasErrors('email');
+
+        $message = session('errors')->first('email');
+        $this->assertStringContainsString('Terlalu banyak percobaan login', $message);
+        $this->assertStringNotContainsString(':seconds', $message);
 
         $this->assertGuest();
     }
