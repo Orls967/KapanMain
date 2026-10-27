@@ -63,7 +63,7 @@ class RegistrationTest extends TestCase
         $this->assertSame('081234567890', $user->phone);
         $this->assertTrue((bool) $user->is_active);
 
-        $this->get(route('dashboard'))->assertOk();
+        $this->get(route('owner.dashboard'))->assertOk();
     }
 
     public function test_registration_rejects_admin_or_missing_role(): void

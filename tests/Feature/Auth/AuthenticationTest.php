@@ -77,7 +77,7 @@ class AuthenticationTest extends TestCase
         $this->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'password',
-        ])->assertSessionHasErrors('email');
+        ])->assertTooManyRequests();
 
         $this->assertGuest();
     }

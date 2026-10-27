@@ -35,7 +35,7 @@ class EmailVerificationTest extends TestCase
         $user = User::factory()->unverified()->create();
 
         $this->actingAs($user)->get(route('appearance.edit'))->assertOk();
-        $this->actingAs($user)->get(route('dashboard'))->assertOk();
+        $this->actingAs($user)->get(route('customer.bookings.index'))->assertOk();
     }
 
     public function test_email_can_be_verified(): void
