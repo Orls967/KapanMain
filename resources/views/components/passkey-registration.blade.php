@@ -31,7 +31,7 @@
                 { pattern: /Windows/, name: 'Windows' },
             ].find(({ pattern }) => pattern.test(ua))?.name;
 
-            return [browser, os].filter(Boolean).join(' on ') || '';
+            return [browser, os].filter(Boolean).join(' di ') || '';
         },
         init() {
             this.name = this.getDefaultPasskeyName();
@@ -66,7 +66,7 @@
     }"
 >
     <template x-if="!supported">
-        <flux:text>{{ __('Passkeys are not supported in this browser.') }}</flux:text>
+        <flux:text>{{ __('Kunci sandi tidak didukung di browser ini.') }}</flux:text>
     </template>
 
     <template x-if="supported && !showForm">
@@ -76,24 +76,24 @@
                 icon="plus"
                 x-on:click="showForm = true"
             >
-                {{ __('Add passkey') }}
+                {{ __('Tambah kunci sandi') }}
             </flux:button>
         </div>
     </template>
 
     <template x-if="supported && showForm">
-        <div class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4">
+        <div class="space-y-4 rounded-lg border border-line bg-card p-4">
             <flux:input
-                label="{{ __('Passkey name') }}"
+                label="{{ __('Nama kunci sandi') }}"
                 x-model="name"
-                placeholder="{{ __('e.g., MacBook Pro, iPhone') }}"
+                placeholder="{{ __('mis. Laptop Kerja, Ponsel') }}"
                 x-on:keydown.enter.prevent="register()"
                 x-ref="passkeyNameInput"
                 x-init="$nextTick(() => $refs.passkeyNameInput?.focus())"
             />
-            <flux:text class="!mt-1">{{ __('Give this passkey a name to help you identify it later.') }}</flux:text>
+            <flux:text class="!mt-1 text-muted">{{ __('Beri nama kunci sandi ini agar mudah dikenali nanti.') }}</flux:text>
 
-            <p x-show="error" x-text="error" x-cloak class="text-sm text-red-600 dark:text-red-400"></p>
+            <p x-show="error" x-text="error" x-cloak class="text-sm text-danger"></p>
 
             <div class="flex gap-2">
                 <flux:button
@@ -101,14 +101,14 @@
                     x-on:click="register()"
                     x-bind:disabled="loading || !name.trim()"
                 >
-                    <span x-show="!loading">{{ __('Register passkey') }}</span>
-                    <span x-show="loading" x-cloak>{{ __('Registering...') }}</span>
+                    <span x-show="!loading">{{ __('Daftarkan kunci sandi') }}</span>
+                    <span x-show="loading" x-cloak>{{ __('Mendaftarkan...') }}</span>
                 </flux:button>
                 <flux:button
                     variant="ghost"
                     x-on:click="cancel()"
                 >
-                    {{ __('Cancel') }}
+                    {{ __('Batal') }}
                 </flux:button>
             </div>
         </div>

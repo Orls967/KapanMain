@@ -1,21 +1,25 @@
-<x-layouts::auth :title="__('Confirm password')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header
-            :title="__('Confirm password')"
-            :description="__('This is a secure area of the application. Please confirm your password before continuing.')"
-        />
+<x-layouts::auth :title="__('Konfirmasi password')">
+    <div class="flex flex-col gap-5">
+        <div class="text-center">
+            <h1 class="text-2xl font-bold text-ink">KapanMain</h1>
+            <p class="mt-1 text-sm text-muted">{{ __('Konfirmasi password') }}</p>
+        </div>
+
+        <p class="text-xs text-muted text-center">
+            {{ __('Ini adalah area aman aplikasi. Konfirmasi password Anda sebelum melanjutkan.') }}
+        </p>
 
         <x-auth-session-status class="text-center" :status="session('status')" />
 
         <x-passkey-verify
             options-route="passkey.confirm-options"
             submit-route="passkey.confirm"
-            :label="__('Confirm with passkey')"
-            :loading-label="__('Confirming...')"
-            :separator="__('Or confirm with password')"
+            :label="__('Konfirmasi dengan kunci sandi')"
+            :loading-label="__('Mengonfirmasi...')"
+            :separator="__('Atau konfirmasi dengan password')"
         />
 
-        <form method="POST" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-6">
+        <form method="POST" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-4">
             @csrf
 
             <flux:input
@@ -28,9 +32,11 @@
                 viewable
             />
 
-            <flux:button variant="primary" type="submit" class="w-full" data-test="confirm-password-button">
-                {{ __('Confirm') }}
-            </flux:button>
+            <div class="pt-1">
+                <flux:button variant="primary" type="submit" class="w-full font-medium" data-test="confirm-password-button">
+                    {{ __('Konfirmasi') }}
+                </flux:button>
+            </div>
         </form>
     </div>
 </x-layouts::auth>

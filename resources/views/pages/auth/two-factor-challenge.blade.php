@@ -1,5 +1,5 @@
-<x-layouts::auth :title="__('Two-factor authentication')">
-    <div class="flex flex-col gap-6">
+<x-layouts::auth :title="__('Autentikasi dua faktor')">
+    <div class="flex flex-col gap-5">
         <div
             class="relative w-full h-auto"
             x-cloak
@@ -29,31 +29,31 @@
                 },
             }"
         >
-            <div x-show="!showRecoveryInput">
-                <x-auth-header
-                    :title="__('Authentication code')"
-                    :description="__('Enter the authentication code provided by your authenticator application.')"
-                />
+            <div class="text-center mb-4">
+                <h1 class="text-2xl font-bold text-ink">KapanMain</h1>
+                <p class="mt-1 text-sm text-muted" x-show="!showRecoveryInput">{{ __('Kode autentikasi') }}</p>
+                <p class="mt-1 text-sm text-muted" x-show="showRecoveryInput">{{ __('Kode pemulihan') }}</p>
             </div>
 
-            <div x-show="showRecoveryInput">
-                <x-auth-header
-                    :title="__('Recovery code')"
-                    :description="__('Please confirm access to your account by entering one of your emergency recovery codes.')"
-                />
-            </div>
+            <p class="text-xs text-muted text-center mb-4" x-show="!showRecoveryInput">
+                {{ __('Masukkan kode autentikasi dari aplikasi autentikator di ponsel Anda.') }}
+            </p>
+
+            <p class="text-xs text-muted text-center mb-4" x-show="showRecoveryInput">
+                {{ __('Konfirmasi akses ke akun Anda dengan memasukkan salah satu kode pemulihan darurat.') }}
+            </p>
 
             <form method="POST" action="{{ route('two-factor.login.store') }}">
                 @csrf
 
-                <div class="space-y-5 text-center">
+                <div class="space-y-4 text-center">
                     <div x-show="!showRecoveryInput">
-                        <div class="flex items-center justify-center my-5" x-ref="otp">
+                        <div class="flex items-center justify-center my-4" x-ref="otp">
                             <flux:otp
                                 x-model="code"
                                 length="6"
                                 name="code"
-                                label="OTP Code"
+                                label="{{ __('Kode OTP') }}"
                                 label:sr-only
                                 class="mx-auto"
                              />
@@ -61,7 +61,7 @@
                     </div>
 
                     <div x-show="showRecoveryInput">
-                        <div class="my-5">
+                        <div class="my-4">
                             <flux:input
                                 type="text"
                                 name="recovery_code"
@@ -69,6 +69,7 @@
                                 x-bind:required="showRecoveryInput"
                                 autocomplete="one-time-code"
                                 x-model="recovery_code"
+                                :placeholder="__('Kode pemulihan')"
                             />
                         </div>
 
@@ -82,18 +83,18 @@
                     <flux:button
                         variant="primary"
                         type="submit"
-                        class="w-full"
+                        class="w-full font-medium"
                     >
-                        {{ __('Continue') }}
+                        {{ __('Lanjutkan') }}
                     </flux:button>
                 </div>
 
-                <div class="mt-5 space-x-0.5 text-sm leading-5 text-center">
-                    <span class="opacity-50">{{ __('or you can') }}</span>
-                    <div class="inline font-medium underline cursor-pointer opacity-80">
-                        <span x-show="!showRecoveryInput" @click="toggleInput()">{{ __('login using a recovery code') }}</span>
-                        <span x-show="showRecoveryInput" @click="toggleInput()">{{ __('login using an authentication code') }}</span>
-                    </div>
+                <div class="mt-4 text-sm leading-5 text-center">
+                    <span class="text-muted">{{ __('atau Anda dapat') }}</span>
+                    <button type="button" class="ml-1 text-brand font-medium hover:underline cursor-pointer" @click="toggleInput()">
+                        <span x-show="!showRecoveryInput">{{ __('masuk menggunakan kode pemulihan') }}</span>
+                        <span x-show="showRecoveryInput">{{ __('masuk menggunakan kode autentikasi') }}</span>
+                    </button>
                 </div>
             </form>
         </div>

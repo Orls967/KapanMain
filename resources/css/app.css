@@ -8,43 +8,352 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   TEMA 1: TERANG (Bawaan)
+   ========================================================================== */
+:root,
+html[data-theme="terang"] {
+    color-scheme: light;
+
+    --color-navbar-bg: #0B2545;
+    --color-navbar-hover: #17376A;
+    --color-navbar-text: #FFFFFF;
+
+    --color-page: #E8EEF6;
+    --color-auth-stripe-1: #166534;
+    --color-auth-stripe-2: #15803D;
+    --color-auth-card-accent: #DC2626;
+    --color-auth-line-opacity: 0.15;
+    --color-card: #FFFFFF;
+    --color-line: #CBD5E1;
+    --color-input: #F8FAFC;
+    --color-ink: #0F172A;
+    --color-muted: #475569;
+
+    --color-brand: #1D4ED8;
+    --color-brand-hover: #1E40AF;
+    --color-brand-light: #DBEAFE;
+
+    --color-positive: #16A34A;
+    --color-positive-hover: #15803D;
+    --color-positive-light: #DCFCE7;
+    --color-positive-text: #166534;
+
+    --color-danger: #DC2626;
+    --color-danger-hover: #B91C1C;
+    --color-danger-light: #FEE2E2;
+    --color-danger-text: #991B1B;
+
+    --color-warn: #CA8A04;
+    --color-warn-light: #FEF08A;
+    --color-warn-text: #854D0E;
+
+    --color-neutral-badge: #64748B;
+    --color-neutral-badge-light: #E2E8F0;
+    --color-neutral-badge-text: #334155;
+
+    --color-faded-danger: #E11D48;
+    --color-faded-danger-light: #FFE4E6;
+    --color-faded-danger-text: #9F1239;
+
+    --color-active-nav: #DC2626;
+
+    --color-accent: var(--color-brand);
+    --color-accent-content: var(--color-brand);
+    --color-accent-foreground: #FFFFFF;
+}
+
+/* ==========================================================================
+   TEMA 2: GELAP
+   ========================================================================== */
+html[data-theme="gelap"] {
+    color-scheme: dark;
+
+    --color-navbar-bg: #1E40AF;
+    --color-navbar-hover: #1D4ED8;
+    --color-navbar-text: #FFFFFF;
+
+    --color-page: #0B0F17;
+    --color-auth-stripe-1: #172554;
+    --color-auth-stripe-2: #1E3A8A;
+    --color-auth-card-accent: #DC2626;
+    --color-auth-line-opacity: 0.15;
+    --color-card: #0B0D12;
+    --color-line: #2A2F3A;
+    --color-input: #1A1D24;
+    --color-ink: #F8FAFC;
+    --color-muted: #94A3B8;
+
+    --color-brand: #3B82F6;
+    --color-brand-hover: #2563EB;
+    --color-brand-light: #1E3A8A;
+
+    --color-positive: #22C55E;
+    --color-positive-hover: #16A34A;
+    --color-positive-light: #052E16;
+    --color-positive-text: #86EFAC;
+
+    --color-danger: #EF4444;
+    --color-danger-hover: #DC2626;
+    --color-danger-light: #450A0A;
+    --color-danger-text: #FCA5A5;
+
+    --color-warn: #FACC15;
+    --color-warn-light: #422006;
+    --color-warn-text: #FEF08A;
+
+    --color-neutral-badge: #94A3B8;
+    --color-neutral-badge-light: #1E293B;
+    --color-neutral-badge-text: #CBD5E1;
+
+    --color-faded-danger: #FB7185;
+    --color-faded-danger-light: #4C0519;
+    --color-faded-danger-text: #FECDD3;
+
+    --color-active-nav: #FFFFFF;
+
+    --color-accent: var(--color-brand);
+    --color-accent-content: var(--color-brand);
+    --color-accent-foreground: #FFFFFF;
+}
+
+/* ==========================================================================
+   TEMA 3: SISTEM (Merah-Biru, kecerahan sedang)
+   ========================================================================== */
+html[data-theme="sistem"] {
+    color-scheme: light;
+
+    --color-navbar-bg: #B91C1C;
+    --color-navbar-hover: #991B1B;
+    --color-navbar-text: #FFFFFF;
+
+    --color-page: #3B5B8C;
+    --color-auth-stripe-1: #B91C1C;
+    --color-auth-stripe-2: #991B1B;
+    --color-auth-card-accent: #1D4ED8;
+    --color-auth-line-opacity: 0.20;
+    --color-card: #DCE6F2;
+    --color-line: #9FB3CC;
+    --color-input: #EEF3F9;
+    --color-ink: #0F172A;
+    --color-muted: #334155;
+
+    --color-brand: #DC2626;
+    --color-brand-hover: #B91C1C;
+    --color-brand-light: #FEE2E2;
+
+    --color-positive: #1D4ED8;
+    --color-positive-hover: #1E40AF;
+    --color-positive-light: #DBEAFE;
+    --color-positive-text: #1E3A8A;
+
+    --color-danger: #991B1B;
+    --color-danger-hover: #7F1D1D;
+    --color-danger-light: #FEE2E2;
+    --color-danger-text: #7F1D1D;
+
+    --color-warn: #D97706;
+    --color-warn-light: #FEF3C7;
+    --color-warn-text: #92400E;
+
+    --color-neutral-badge: #475569;
+    --color-neutral-badge-light: #CBD5E1;
+    --color-neutral-badge-text: #1E293B;
+
+    --color-faded-danger: #BE123C;
+    --color-faded-danger-light: #FFE4E6;
+    --color-faded-danger-text: #881337;
+
+    --color-active-nav: #93C5FD;
+
+    --color-accent: var(--color-brand);
+    --color-accent-content: var(--color-brand);
+    --color-accent-foreground: #FFFFFF;
+}
+
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    --color-navbar-bg: var(--color-navbar-bg);
+    --color-navbar-hover: var(--color-navbar-hover);
+    --color-navbar-text: var(--color-navbar-text);
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
-}
+    --color-navy: var(--color-navbar-bg);
+    --color-navy-hover: var(--color-navbar-hover);
+    --color-navy-text: var(--color-navbar-text);
 
-@layer theme {
-    .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
-    }
+    --color-brand: var(--color-brand);
+    --color-brand-hover: var(--color-brand-hover);
+    --color-brand-light: var(--color-brand-light);
+
+    --color-positive: var(--color-positive);
+    --color-positive-hover: var(--color-positive-hover);
+    --color-positive-light: var(--color-positive-light);
+    --color-positive-text: var(--color-positive-text);
+
+    --color-field: var(--color-positive);
+    --color-field-hover: var(--color-positive-hover);
+    --color-field-light: var(--color-positive-light);
+    --color-field-text: var(--color-positive-text);
+
+    --color-danger: var(--color-danger);
+    --color-danger-hover: var(--color-danger-hover);
+    --color-danger-light: var(--color-danger-light);
+    --color-danger-text: var(--color-danger-text);
+
+    --color-warn: var(--color-warn);
+    --color-warn-light: var(--color-warn-light);
+    --color-warn-text: var(--color-warn-text);
+
+    --color-neutral-badge: var(--color-neutral-badge);
+    --color-neutral-badge-light: var(--color-neutral-badge-light);
+    --color-neutral-badge-text: var(--color-neutral-badge-text);
+
+    --color-faded-danger: var(--color-faded-danger);
+    --color-faded-danger-light: var(--color-faded-danger-light);
+    --color-faded-danger-text: var(--color-faded-danger-text);
+
+    --color-page: var(--color-page);
+    --color-auth-stripe-1: var(--color-auth-stripe-1);
+    --color-auth-stripe-2: var(--color-auth-stripe-2);
+    --color-auth-card-accent: var(--color-auth-card-accent);
+    --color-card: var(--color-card);
+    --color-line: var(--color-line);
+    --color-input: var(--color-input);
+    --color-ink: var(--color-ink);
+    --color-muted: var(--color-muted);
+
+    --color-active-nav: var(--color-active-nav);
+
+    --color-accent: var(--color-accent);
+    --color-accent-content: var(--color-accent-content);
+    --color-accent-foreground: var(--color-accent-foreground);
 }
 
 @layer base {
+    body {
+        background-color: var(--color-page);
+        color: var(--color-ink);
+    }
 
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-line);
     }
+}
+
+.bg-page {
+    background-color: var(--color-page) !important;
+}
+
+/* Latar motif lapangan auth */
+.bg-auth-field {
+    background-color: var(--color-auth-stripe-1);
+    background-image: repeating-linear-gradient(
+        to right,
+        var(--color-auth-stripe-1) 0,
+        var(--color-auth-stripe-1) 96px,
+        var(--color-auth-stripe-2) 96px,
+        var(--color-auth-stripe-2) 192px
+    );
+}
+
+.auth-line {
+    stroke-opacity: var(--color-auth-line-opacity, 0.15);
+}
+
+.auth-dot {
+    fill-opacity: var(--color-auth-line-opacity, 0.15);
+}
+
+/* Kartu auth ramping maksimal 420px beraksen garis 4px di atas */
+.auth-card {
+    max-width: 420px;
+    width: 100%;
+    border-radius: 8px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-line);
+    border-top: 4px solid var(--color-auth-card-accent) !important;
+    background-color: var(--color-card) !important;
+    color: var(--color-ink) !important;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.25);
+}
+
+/* Khusus kontras tema Sistem di halaman auth */
+html[data-theme="sistem"] .bg-auth-field header a {
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+}
+
+html[data-theme="sistem"] .bg-auth-field header button[aria-label*="Tema"] svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+    stroke-width: 2.25px !important;
+}
+
+html[data-theme="sistem"] .auth-card h1 {
+    color: #0F172A !important;
+    font-weight: 700 !important;
+}
+
+html[data-theme="sistem"] .auth-card [data-flux-label],
+html[data-theme="sistem"] .auth-card label {
+    color: #0F172A !important;
+    font-weight: 600 !important;
+}
+
+html[data-theme="sistem"] .auth-card .text-muted,
+html[data-theme="sistem"] .auth-card p.text-muted {
+    color: #334155 !important;
+}
+
+html[data-theme="sistem"] .auth-card input::placeholder,
+html[data-theme="sistem"] .auth-card textarea::placeholder {
+    color: #475569 !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="sistem"] .auth-card .text-brand,
+html[data-theme="sistem"] .auth-card a:not([data-flux-button]),
+html[data-theme="sistem"] .auth-card button.text-brand {
+    color: #1D4ED8 !important;
+}
+
+html[data-theme="sistem"] .auth-card [data-flux-button][data-variant="primary"] {
+    background-color: #DC2626 !important;
+    color: #FFFFFF !important;
+}
+
+.bg-card {
+    background-color: var(--color-card) !important;
+}
+
+.bg-navbar {
+    background-color: var(--color-navbar-bg) !important;
+}
+
+.text-ink {
+    color: var(--color-ink) !important;
+}
+
+.text-muted {
+    color: var(--color-muted) !important;
+}
+
+.text-brand {
+    color: var(--color-brand) !important;
+}
+
+.text-danger {
+    color: var(--color-danger) !important;
+}
+
+.border-line {
+    border-color: var(--color-line) !important;
 }
 
 [data-flux-field]:not(ui-radio, ui-checkbox) {
@@ -52,15 +361,113 @@
 }
 
 [data-flux-label] {
-    @apply  !mb-0 !leading-tight;
+    @apply !mb-0 !leading-tight;
+    color: var(--color-ink) !important;
+}
+
+/* Isian (input) sesuai tema */
+input[data-flux-control],
+textarea[data-flux-control],
+select[data-flux-control] {
+    background-color: var(--color-input) !important;
+    color: var(--color-ink) !important;
+    border-color: var(--color-line) !important;
 }
 
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
-    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+    border-color: var(--color-brand) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 2px var(--color-brand-light) !important;
 }
 
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
+/* Flat buttons: no shadows, no gradients */
+[data-flux-button] {
+    box-shadow: none !important;
+    background-image: none !important;
+}
+
+[data-flux-button][data-variant="primary"],
+[data-flux-button][class*="bg-[var(--color-accent)]"] {
+    background-color: var(--color-brand) !important;
+    color: #FFFFFF !important;
+}
+
+[data-flux-button][data-variant="primary"]:hover,
+[data-flux-button][class*="bg-[var(--color-accent)]"]:hover {
+    background-color: var(--color-brand-hover) !important;
+}
+
+[data-flux-button][data-variant="danger"] {
+    background-color: var(--color-danger) !important;
+    color: #FFFFFF !important;
+}
+
+[data-flux-button][data-variant="danger"]:hover {
+    background-color: var(--color-danger-hover) !important;
+}
+
+[data-flux-button][data-variant="outline"] {
+    background-color: transparent !important;
+    border-color: var(--color-line) !important;
+    color: var(--color-ink) !important;
+}
+
+[data-flux-button][data-variant="outline"]:hover {
+    background-color: var(--color-line) !important;
+}
+
+[data-flux-button][data-variant="filled"] {
+    background-color: var(--color-input) !important;
+    border-color: var(--color-line) !important;
+    color: var(--color-ink) !important;
+}
+
+[data-flux-error] {
+    color: var(--color-danger) !important;
+}
+
+/* Bar atas (navbar) */
+header.bg-navbar {
+    background-color: var(--color-navbar-bg) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    color: var(--color-navbar-text) !important;
+}
+
+/* Kepala tabel selalu berlatar warna bar atas tema aktif dengan teks putih */
+thead.bg-navbar,
+table thead.bg-navbar {
+    background-color: var(--color-navbar-bg) !important;
+    color: #FFFFFF !important;
+}
+
+thead.bg-navbar th,
+table thead.bg-navbar th {
+    background-color: var(--color-navbar-bg) !important;
+    color: #FFFFFF !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+[data-flux-menu] {
+    background-color: var(--color-card) !important;
+    border-color: var(--color-line) !important;
+    color: var(--color-ink) !important;
+}
+
+[data-flux-menu] [data-flux-menu-item] {
+    color: var(--color-ink) !important;
+}
+
+[data-flux-menu] [data-flux-menu-item]:hover {
+    background-color: var(--color-input) !important;
+    color: var(--color-ink) !important;
+}
+
+/* Flux dialog / modal styling */
+[data-flux-modal] > [dialog],
+dialog[data-flux-modal] {
+    background-color: var(--color-card) !important;
+    border-color: var(--color-line) !important;
+    color: var(--color-ink) !important;
+}

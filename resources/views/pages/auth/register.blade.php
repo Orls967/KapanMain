@@ -1,36 +1,40 @@
-<x-layouts::auth :title="__('Register')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Create an account')" :description="__('Enter your details below to create your account')" />
+<x-layouts::auth :title="__('Daftar')">
+    <div class="flex flex-col gap-5">
+        <div class="text-center">
+            <h1 class="text-2xl font-bold text-ink">KapanMain</h1>
+            <p class="mt-1 text-sm text-muted">Daftar akun baru</p>
+        </div>
 
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
+        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-4">
             @csrf
-            <!-- Name -->
+
+            <!-- Nama -->
             <flux:input
                 name="name"
-                :label="__('Name')"
+                :label="__('Nama')"
                 :value="old('name')"
                 type="text"
                 required
                 autofocus
                 autocomplete="name"
-                :placeholder="__('Full name')"
+                :placeholder="__('Nama lengkap')"
             />
 
-            <!-- Email Address -->
+            <!-- Email -->
             <flux:input
                 name="email"
-                :label="__('Email address')"
+                :label="__('Email')"
                 :value="old('email')"
                 type="email"
                 required
                 autocomplete="email"
-                placeholder="email@example.com"
+                placeholder="nama@email.com"
             />
 
-            <!-- Phone -->
+            <!-- Nomor telepon (opsional) -->
             <flux:input
                 name="phone"
                 :label="__('Nomor telepon (opsional)')"
@@ -40,7 +44,7 @@
                 placeholder="08xxxxxxxxxx"
             />
 
-            <!-- Role -->
+            <!-- Daftar sebagai -->
             <flux:select name="role" :label="__('Daftar sebagai')">
                 <flux:select.option value="customer" :selected="old('role', 'customer') === 'customer'">{{ __('Pelanggan') }}</flux:select.option>
                 <flux:select.option value="owner" :selected="old('role') === 'owner'">{{ __('Pemilik Lapangan') }}</flux:select.option>
@@ -58,28 +62,30 @@
                 viewable
             />
 
-            <!-- Confirm Password -->
+            <!-- Konfirmasi password -->
             <flux:input
                 name="password_confirmation"
-                :label="__('Confirm password')"
+                :label="__('Konfirmasi password')"
                 type="password"
                 required
                 autocomplete="new-password"
-                :placeholder="__('Confirm password')"
+                :placeholder="__('Konfirmasi password')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                 viewable
             />
 
-            <div class="flex items-center justify-end">
-                <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
-                    {{ __('Create account') }}
+            <div class="pt-1">
+                <flux:button type="submit" variant="primary" class="w-full font-medium" data-test="register-user-button">
+                    {{ __('Daftar') }}
                 </flux:button>
             </div>
-        </form>
 
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Already have an account?') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('Log in') }}</flux:link>
-        </div>
+            <div class="text-center text-sm pt-2">
+                <span class="text-muted">{{ __('Sudah punya akun?') }}</span>
+                <a href="{{ route('login') }}" class="text-brand hover:underline font-medium ml-1" wire:navigate>
+                    {{ __('Masuk') }}
+                </a>
+            </div>
+        </form>
     </div>
 </x-layouts::auth>

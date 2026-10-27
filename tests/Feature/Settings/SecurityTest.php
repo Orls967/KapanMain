@@ -38,10 +38,10 @@ class SecurityTest extends TestCase
 
         $response->assertOk();
 
-        $response->assertSee('Passkeys');
-        $response->assertSee('No passkeys yet');
-        $response->assertSee('Two-factor authentication');
-        $response->assertSee('Enable 2FA');
+        $response->assertSee('Kunci sandi (passkey)');
+        $response->assertSee('Belum ada kunci sandi');
+        $response->assertSee('Autentikasi dua faktor');
+        $response->assertSee('Aktifkan 2FA');
     }
 
     public function test_security_settings_page_requires_password_confirmation_when_enabled(): void
@@ -64,10 +64,10 @@ class SecurityTest extends TestCase
             ->withSession(['auth.password_confirmed_at' => time()])
             ->get(route('security.edit'))
             ->assertOk()
-            ->assertSee('Update password')
-            ->assertDontSee('Manage your passkeys for passwordless sign-in')
-            ->assertDontSee('Add a passkey to sign in without a password')
-            ->assertDontSee('Two-factor authentication');
+            ->assertSee('Perbarui password')
+            ->assertDontSee('Kelola kunci sandi untuk masuk tanpa password')
+            ->assertDontSee('Tambahkan kunci sandi untuk masuk tanpa password')
+            ->assertDontSee('Autentikasi dua faktor');
     }
 
     public function test_two_factor_authentication_disabled_when_confirmation_abandoned_between_requests(): void
