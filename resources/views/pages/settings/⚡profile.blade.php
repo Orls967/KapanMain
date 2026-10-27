@@ -14,6 +14,7 @@ new #[Title('Profile settings')] class extends Component {
 
     public string $name = '';
     public string $email = '';
+    public string $phone = '';
 
     /**
      * Mount the component.
@@ -22,6 +23,7 @@ new #[Title('Profile settings')] class extends Component {
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+        $this->phone = Auth::user()->phone ?? '';
     }
 
     /**
@@ -32,6 +34,8 @@ new #[Title('Profile settings')] class extends Component {
         $user = Auth::user();
 
         $validated = $this->validate($this->profileRules($user->id));
+
+        $validated['phone'] = ($validated['phone'] ?? null) ?: null;
 
         $user->fill($validated);
 
@@ -106,6 +110,8 @@ new #[Title('Profile settings')] class extends Component {
                     </div>
                 @endif
             </div>
+
+            <flux:input wire:model="phone" :label="__('Nomor telepon (opsional)')" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" />
 
             <div class="flex items-center gap-4">
                 <div class="flex items-center justify-end">

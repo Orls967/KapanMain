@@ -30,6 +30,22 @@
                 placeholder="email@example.com"
             />
 
+            <!-- Phone -->
+            <flux:input
+                name="phone"
+                :label="__('Nomor telepon (opsional)')"
+                :value="old('phone')"
+                type="tel"
+                autocomplete="tel"
+                placeholder="08xxxxxxxxxx"
+            />
+
+            <!-- Role -->
+            <flux:select name="role" :label="__('Daftar sebagai')">
+                <flux:select.option value="customer" :selected="old('role', 'customer') === 'customer'">{{ __('Pelanggan') }}</flux:select.option>
+                <flux:select.option value="owner" :selected="old('role') === 'owner'">{{ __('Pemilik Lapangan') }}</flux:select.option>
+            </flux:select>
+
             <!-- Password -->
             <flux:input
                 name="password"
