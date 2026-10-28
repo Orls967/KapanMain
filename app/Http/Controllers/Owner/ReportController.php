@@ -22,6 +22,15 @@ class ReportController extends Controller
         'kedaluwarsa',
     ];
 
+    private const STATUS_LABELS = [
+        'menunggu_pembayaran' => 'Menunggu pembayaran',
+        'menunggu_verifikasi' => 'Menunggu verifikasi',
+        'terkonfirmasi' => 'Terkonfirmasi',
+        'selesai' => 'Selesai',
+        'dibatalkan' => 'Dibatalkan',
+        'kedaluwarsa' => 'Kedaluwarsa',
+    ];
+
     public function index(Request $request): View
     {
         Gate::authorize('viewAny', Booking::class);
@@ -153,7 +162,7 @@ class ReportController extends Controller
                         $booking->court?->venue?->name ?? '-',
                         $booking->court?->name ?? '-',
                         $booking->customer?->name ?? '-',
-                        $booking->status,
+                        self::STATUS_LABELS[$booking->status] ?? str($booking->status)->headline()->toString(),
                         $booking->total_price,
                         $booking->dp_amount,
                     ],

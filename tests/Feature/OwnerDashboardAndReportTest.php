@@ -403,6 +403,19 @@ class OwnerDashboardAndReportTest extends TestCase
             'expires_at' => now()->addMinutes(30),
         ]);
 
+        Booking::create([
+            'code' => 'KM-CSVA0003',
+            'court_id' => $courtA->id,
+            'customer_id' => $customer->id,
+            'booking_date' => '2026-10-13',
+            'start_hour' => 13,
+            'end_hour' => 14,
+            'total_price' => 150000,
+            'dp_amount' => 75000,
+            'status' => 'menunggu_pembayaran',
+            'expires_at' => now()->addMinutes(30),
+        ]);
+
         // Di luar rentang filter (25 Okt 2026)
         Booking::create([
             'code' => 'KM-CSVA0002',
@@ -448,7 +461,7 @@ class OwnerDashboardAndReportTest extends TestCase
         $lines = array_values(array_filter(explode("\n", trim($csvWithoutBom))));
         $rows = array_map(fn (string $line) => str_getcsv($line, ',', '"', ''), $lines);
 
-        $this->assertCount(2, $rows);
+        $this->assertCount(3, $rows);
         $this->assertSame(
             ['Kode', 'Tanggal', 'Jam', 'Venue', 'Lapangan', 'Pelanggan', 'Status', 'Total', 'DP'],
             $rows[0]
@@ -461,11 +474,25 @@ class OwnerDashboardAndReportTest extends TestCase
                 'Borneo Sport Center',
                 'Lapangan Futsal A',
                 'Rizky Pratama',
-                'terkonfirmasi',
+                'Terkonfirmasi',
                 '300000',
                 '150000',
             ],
             $rows[1]
+        );
+        $this->assertSame(
+            [
+                'KM-CSVA0003',
+                '2026-10-13',
+                '13.00-14.00',
+                'Borneo Sport Center',
+                'Lapangan Futsal A',
+                'Rizky Pratama',
+                'Menunggu pembayaran',
+                '150000',
+                '75000',
+            ],
+            $rows[2]
         );
 
         $this->assertStringNotContainsString('KM-CSVA0002', $content);
