@@ -39,7 +39,7 @@
                     :href="route('owner.venues.edit', $venue)"
                     wire:navigate
                 >
-                    {{ __('Ubah profil venue') }}
+                    {{ __('Ubah venue') }}
                 </flux:button>
                 <a
                     href="{{ route('owner.venues.create') }}"
@@ -97,11 +97,11 @@
                                     </td>
                                     <td class="px-4 py-3">
                                         @if ($court->is_active)
-                                            <span class="inline-flex items-center rounded-md border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+                                            <span class="inline-flex items-center rounded-md border !border-emerald-400 bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-950 dark:!border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
                                                 {{ __('Aktif') }}
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center rounded-md border border-slate-300 bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                                            <span class="inline-flex items-center rounded-md border !border-slate-400 bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-900 dark:!border-slate-600 dark:bg-slate-800 dark:text-slate-200">
                                                 {{ __('Nonaktif') }}
                                             </span>
                                         @endif

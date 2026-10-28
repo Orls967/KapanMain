@@ -8,25 +8,25 @@
         <!-- 4 Kartu Angka Beraksen -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <!-- Venue aktif: Hijau (aktif) -->
-            <div class="rounded-xl border border-line border-l-4 border-l-[#16A34A] dark:border-l-[#22C55E] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-[#22C55E] bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Venue aktif') }}</div>
                 <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-[#22C55E]">0</div>
             </div>
 
             <!-- Venue menunggu verifikasi: Merah (butuh tindakan) -->
-            <div class="rounded-xl border border-line border-l-4 border-l-[#DC2626] dark:border-l-[#EF4444] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-[#EF4444] bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Venue menunggu verifikasi') }}</div>
                 <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-[#EF4444]">0</div>
             </div>
 
             <!-- Pengguna: Biru (jumlah umum) -->
-            <div class="rounded-xl border border-line border-l-4 border-l-[#1D4ED8] dark:border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Pengguna') }}</div>
                 <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ \App\Models\User::count() }}</div>
             </div>
 
             <!-- Booking: Biru (jumlah umum) -->
-            <div class="rounded-xl border border-line border-l-4 border-l-[#1D4ED8] dark:border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Booking') }}</div>
                 <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">0</div>
             </div>

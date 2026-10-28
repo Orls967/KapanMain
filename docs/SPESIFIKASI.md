@@ -44,23 +44,25 @@ Akun `is_active = false` tidak bisa login dan ditolak middleware.
 ### Tiga tema (tombol di bar atas SEMUA halaman, termasuk login/registrasi/lupa password)
 Tombol berputar Terang → Gelap → Sistem, pilihan disimpan di browser, bawaan Terang. Halaman Pengaturan > Tampilan juga menyediakan tiga pilihan ini. Tema diterapkan lewat atribut `data-theme` pada `<html>` dengan token warna CSS per tema; "Sistem" adalah tema ketiga KapanMain (bukan mengikuti terang/gelap OS).
 
-| Token | Terang | Gelap | Sistem (merah-biru, kecerahan sedang) |
+| Token | Terang | Gelap | Sistem (versi merah dari Terang) |
 |---|---|---|---|
 | Bar atas (navbar) | navy `#0B2545`, teks putih | biru `#1E40AF`, teks putih | merah `#B91C1C`, teks putih |
-| Latar halaman aplikasi | `#E8EEF6` | hitam kebiruan `#0B0F17` | biru sedang `#3B5B8C` |
+| Latar halaman aplikasi | `#E8EEF6` | hitam kebiruan `#0B0F17` | `#E8EEF6` (sama dengan Terang) |
 | Latar halaman auth (motif lapangan) | belang rumput `#166534` / `#15803D` | belang biru tua `#172554` / `#1E3A8A` | belang merah `#B91C1C` / `#991B1B`, garis lapangan putih opasitas 20% |
-| Kartu/form | putih `#FFFFFF`, garis `#CBD5E1` | hitam `#111318`, garis `#2A2F3A` | `#DCE6F2`, garis `#9FB3CC` |
-| Isian (input) | `#F8FAFC` | `#1A1D24` | `#EEF3F9` |
-| Teks utama / sekunder | `#0F172A` / `#475569` | `#F8FAFC` / `#94A3B8` | `#0F172A` / `#334155` |
+| Kartu/form | putih `#FFFFFF`, garis `#CBD5E1` | hitam `#111318`, garis `#2A2F3A` | putih `#FFFFFF`, garis `#CBD5E1` (auth: `#DCE6F2`) |
+| Isian (input) | `#F8FAFC` | `#1A1D24` | `#F8FAFC` |
+| Teks utama / sekunder | `#0F172A` / `#475569` | `#F8FAFC` / `#94A3B8` | `#0F172A` / `#475569` |
 | Tombol primer | biru `#1D4ED8` | biru `#3B82F6` | merah `#DC2626` |
-| Tombol sekunder/positif | hijau `#16A34A` | hijau `#22C55E` | biru `#1D4ED8` |
+| Tombol sekunder/positif | hijau `#16A34A` | hijau `#22C55E` | hijau `#16A34A` |
 | Bahaya/error | merah `#DC2626` | merah `#EF4444` | merah tua `#991B1B` |
-| Penanda menu aktif | garis bawah merah `#DC2626` 3px | garis bawah putih 3px | garis bawah biru muda `#93C5FD` 3px |
+| Penanda menu aktif | garis bawah merah `#DC2626` 3px | garis bawah putih 3px | garis bawah putih 3px |
 
 Bar atas harus selalu kontras dengan latar halaman di ketiga tema.
 
+Tema Sistem di halaman aplikasi = tema Terang dengan SEMUA warna navy dan biru diganti merah: navy `#0B2545` → `#B91C1C` (bar atas, kepala tabel), biru `#1D4ED8` → `#DC2626` (tombol primer, tautan, angka/garis aksen biru, ikon/fokus, sel grid yang dipilih). Latar, kartu, isian, teks, hijau, dan badge status sama dengan tema Terang.
+
 ### Aksen warna (tetap tampil walaupun data kosong)
-- Kartu angka diberi garis kiri 4px dan angka berwarna sesuai maknanya. Hijau untuk aktif/pendapatan. Merah untuk yang butuh tindakan (menunggu verifikasi, menunggu verifikasi DP). Biru untuk jumlah umum (pengguna, booking hari ini, lapangan aktif).
+- Kartu angka diberi garis kiri 4px dan angka berwarna sesuai maknanya. Hijau untuk aktif/pendapatan. Merah untuk yang butuh tindakan (menunggu verifikasi, menunggu verifikasi DP). Biru untuk jumlah umum (pengguna, booking hari ini, lapangan aktif); di tema Sistem yang biru ini menjadi merah.
 - Kepala tabel berlatar warna bar atas tema aktif dengan teks putih.
 - Keadaan kosong: kotak bergaris putus-putus berwarna hijau, berisi satu kalimat dan, bila relevan, satu tombol aksi hijau (mis. "Tambah lapangan", "Cari Lapangan").
 
@@ -69,24 +71,10 @@ Bar atas harus selalu kontras dengan latar halaman di ketiga tema.
 - Menu admin: Dasbor, Verifikasi Venue, Pengguna. Pemilik: Dasbor, Lapangan, Booking, Laporan. Pelanggan: Cari Lapangan, Booking Saya.
 - Menu untuk halaman yang belum dibuat tetap tampil, tapi diarahkan ke halaman sederhana "Halaman ini sedang disiapkan" dengan tombol kembali ke dasbor (bukan tautan mati).
 
-### Halaman
-- Login (06-wf-login.png): satu kartu di tengah. Judul "KapanMain", subjudul "Masuk ke akun Anda", Email, Password, tombol "Masuk" selebar kartu, tautan "Lupa password?" di kiri dan "Daftar akun baru" di kanan. Bar atas tipis berisi logo teks dan tombol tema.
-- Latar halaman auth bermotif lapangan, tetap flat (tanpa gradasi): belang rumput selebar ±96px yang berselang dua warna sesuai tabel, ditambah garis lapangan putih tipis 2px berwarna transparan (opasitas 15%): garis tengah, lingkaran tengah, dan kotak penalti, dibuat dengan SVG/CSS tanpa gambar eksternal. Pada layar < 640px garis lapangan disembunyikan, belang tetap.Tidak ada bar navy terpisah di halaman auth: logo teks "KapanMain" putih di kiri atas dan tombol tema di kanan atas, langsung di atas latar.
-- Kartu auth lebar maksimal 420px, radius 8px, bayangan halus, dengan garis aksen merah `#DC2626` 4px di sisi atas kartu (tema Sistem juga merah). Mode terang kartu putih; mode gelap kartu hitam `#0B0D12` bergaris `#2A2F3A` dengan teks putih.
-- Tema Sistem di halaman auth: kartu `#DCE6F2` dengan garis aksen atas biru `#1D4ED8`; judul dan label `#0F172A` tebal, subjudul `#334155`, placeholder `#475569`, tautan biru `#1D4ED8`; logo "KapanMain" dan ikon tema putih tebal di atas latar merah.
+### Halaman auth
+- Login (06-wf-login.png): satu kartu di tengah. Judul "KapanMain", subjudul "Masuk ke akun Anda", Email, Password, "Ingat saya", tombol "Masuk" selebar kartu, tautan "Lupa password?" di kiri dan "Daftar akun baru" di kanan.
 - Registrasi: kartu sama dengan login. Isian Nama, Email, Nomor telepon (opsional), Daftar sebagai (Pelanggan / Pemilik Lapangan), Password, Konfirmasi password, tombol "Daftar", tautan "Sudah punya akun? Masuk". Lupa password memakai kartu yang sama.
-- Setelah login: admin ke panel admin, pemilik ke dasbor pemilik, pelanggan ke halaman Cari Lapangan.
-- Dasbor pemilik (07-wf-dashboard.png): 4 kartu angka (Booking hari ini, Menunggu verifikasi DP, Pendapatan bulan ini, Lapangan aktif) + tabel "Booking terbaru" (Kode, Lapangan, Tanggal dan jam, Status, Aksi).
-- Kelola lapangan (08-wf-lapangan.png): daftar lapangan (nama, jenis, harga, status) di kiri dan form tambah/ubah di kanan pada layar lebar; bertumpuk di ponsel. Hapus memakai konfirmasi.
-- Pemesanan (09-wf-booking.png): pilih tanggal, grid slot per jam per lapangan. Sel hijau muda = kosong, abu-abu = terisi, biru = sedang dipilih, pudar = jam sudah lewat. Panel ringkasan menghitung total dan DP 50% secara langsung sebelum tombol "Booking Sekarang".
-- Halaman pendukung (Tabel 3.15 laporan): Registrasi, Profil venue, Daftar & detail booking pemilik, Laporan, Cari Lapangan, Booking Saya & detail, Verifikasi venue (admin), Kelola pengguna (admin).
-- Pola halaman: judul h1 + satu baris keterangan bila perlu, lalu isi. Kartu angka hanya label (huruf kalimat) dan angka. Daftar data memakai tabel. Radius 6–8px, garis tepi 1px, jarak konsisten.
-- Badge status booking: menunggu_pembayaran = kuning, menunggu_verifikasi = biru, terkonfirmasi = hijau, selesai = abu-abu, dibatalkan = merah, kedaluwarsa = merah muda/pudar; label bahasa Indonesia biasa (mis. "Menunggu pembayaran"). Harus terbaca di ketiga tema.
-- Format: uang `Rp 150.000`, tanggal `Sabtu, 24 Okt 2026`, jam `19.00–21.00`.
-
-### Dilarang
-- Data, nama, atau angka contoh yang ditulis langsung di tampilan. Semua isi berasal dari database; bila kosong tampilkan 0 atau keadaan kosong.
-- Banner hero di halaman dalam, label HURUF KAPITAL berspasi lebar, badge hiasan ("Sistem Aktif", "ADMINISTRATOR"), ikon dekoratif di setiap kartu, kalimat sambutan/promosi, bayangan tebal, sudut sangat membulat, gradasi, emoji.
+- Latar halaman auth bermotif lapangan, tetap flat
 
 ## Pencegahan double booking (jangan diubah)
 Setiap jam booking = 1 baris `booking_slots`, dengan UNIQUE (`court_id`, `slot_date`, `slot_hour`, `is_active`). `is_active` = 1 (terkunci) atau NULL (dilepas).

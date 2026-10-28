@@ -118,7 +118,7 @@ html[data-theme="gelap"] {
 }
 
 /* ==========================================================================
-   TEMA 3: SISTEM (Merah-Biru, kecerahan sedang)
+   TEMA 3: SISTEM (Versi merah dari Terang)
    ========================================================================== */
 html[data-theme="sistem"] {
     color-scheme: light;
@@ -127,44 +127,44 @@ html[data-theme="sistem"] {
     --color-navbar-hover: #991B1B;
     --color-navbar-text: #FFFFFF;
 
-    --color-page: #3B5B8C;
+    --color-page: #E8EEF6;
     --color-auth-stripe-1: #B91C1C;
     --color-auth-stripe-2: #991B1B;
     --color-auth-card-accent: #1D4ED8;
     --color-auth-line-opacity: 0.20;
-    --color-card: #DCE6F2;
-    --color-line: #9FB3CC;
-    --color-input: #EEF3F9;
+    --color-card: #FFFFFF;
+    --color-line: #CBD5E1;
+    --color-input: #F8FAFC;
     --color-ink: #0F172A;
-    --color-muted: #334155;
+    --color-muted: #475569;
 
     --color-brand: #DC2626;
     --color-brand-hover: #B91C1C;
     --color-brand-light: #FEE2E2;
 
-    --color-positive: #1D4ED8;
-    --color-positive-hover: #1E40AF;
-    --color-positive-light: #DBEAFE;
-    --color-positive-text: #1E3A8A;
+    --color-positive: #16A34A;
+    --color-positive-hover: #15803D;
+    --color-positive-light: #DCFCE7;
+    --color-positive-text: #166534;
 
     --color-danger: #991B1B;
     --color-danger-hover: #7F1D1D;
     --color-danger-light: #FEE2E2;
     --color-danger-text: #7F1D1D;
 
-    --color-warn: #D97706;
-    --color-warn-light: #FEF3C7;
-    --color-warn-text: #92400E;
+    --color-warn: #CA8A04;
+    --color-warn-light: #FEF08A;
+    --color-warn-text: #854D0E;
 
-    --color-neutral-badge: #475569;
-    --color-neutral-badge-light: #CBD5E1;
-    --color-neutral-badge-text: #1E293B;
+    --color-neutral-badge: #64748B;
+    --color-neutral-badge-light: #E2E8F0;
+    --color-neutral-badge-text: #334155;
 
-    --color-faded-danger: #BE123C;
+    --color-faded-danger: #E11D48;
     --color-faded-danger-light: #FFE4E6;
-    --color-faded-danger-text: #881337;
+    --color-faded-danger-text: #9F1239;
 
-    --color-active-nav: #93C5FD;
+    --color-active-nav: #FFFFFF;
 
     --color-accent: var(--color-brand);
     --color-accent-content: var(--color-brand);
@@ -284,6 +284,18 @@ html[data-theme="sistem"] {
 }
 
 /* Khusus kontras tema Sistem di halaman auth */
+html[data-theme="sistem"] .auth-card {
+    background-color: #DCE6F2 !important;
+    border-color: #9FB3CC !important;
+}
+
+html[data-theme="sistem"] .auth-card input[data-flux-control],
+html[data-theme="sistem"] .auth-card textarea[data-flux-control],
+html[data-theme="sistem"] .auth-card select[data-flux-control] {
+    background-color: #EEF3F9 !important;
+    border-color: #9FB3CC !important;
+}
+
 html[data-theme="sistem"] .bg-auth-field header a {
     color: #FFFFFF !important;
     font-weight: 800 !important;
@@ -353,7 +365,37 @@ html[data-theme="sistem"] .auth-card [data-flux-button][data-variant="primary"] 
 }
 
 .border-line {
-    border-color: var(--color-line) !important;
+    border-color: var(--color-line);
+}
+
+/* Tema Sistem di halaman aplikasi: semua elemen navy (#0B2545) dan biru (#1D4ED8) menjadi merah */
+html[data-theme="sistem"] body.bg-page [class*="border-l-[#1D4ED8]"] {
+    border-left-color: #DC2626 !important;
+}
+
+html[data-theme="sistem"] body.bg-page [class*="text-[#1D4ED8]"] {
+    color: #DC2626 !important;
+}
+
+html[data-theme="sistem"] body.bg-page [class*="bg-[#0B2545]"] {
+    background-color: #B91C1C !important;
+}
+
+html[data-theme="sistem"] body.bg-page [class*="bg-[#1D4ED8]"] {
+    background-color: #DC2626 !important;
+}
+
+html[data-theme="sistem"] [data-flux-menu] [data-flux-menu-item][data-active],
+html[data-theme="sistem"] [data-flux-menu] [data-flux-menu-item][data-current],
+html[data-theme="sistem"] [data-flux-menu] [data-flux-menu-item]:hover {
+    background-color: #FEE2E2 !important;
+    color: #DC2626 !important;
+}
+
+html[data-theme="sistem"] [data-flux-menu] [data-flux-menu-item][data-active] [data-flux-menu-item-icon],
+html[data-theme="sistem"] [data-flux-menu] [data-flux-menu-item][data-current] [data-flux-menu-item-icon],
+html[data-theme="sistem"] [data-flux-menu] [data-flux-menu-item]:hover [data-flux-menu-item-icon] {
+    color: #DC2626 !important;
 }
 
 [data-flux-field]:not(ui-radio, ui-checkbox) {
