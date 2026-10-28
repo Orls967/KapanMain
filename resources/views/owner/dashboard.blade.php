@@ -1,4 +1,36 @@
 <x-layouts::app :title="__('Dasbor Pemilik')">
+    @php
+        $ownerVenueIds = auth()->user()?->venues()->pluck('id') ?? collect();
+        $ownerCourtIds = \App\Models\Court::withTrashed()->whereIn('venue_id', $ownerVenueIds)->pluck('id');
+
+        $todayBookingsCount ??= \App\Models\Booking::whereIn('court_id', $ownerCourtIds)
+            ->whereDate('booking_date', now()->toDateString())
+            ->count();
+
+        $pendingVerificationCount ??= \App\Models\Booking::whereIn('court_id', $ownerCourtIds)
+            ->where('status', 'menunggu_verifikasi')
+            ->count();
+
+        $monthlyRevenue ??= (int) \App\Models\Booking::whereIn('court_id', $ownerCourtIds)
+            ->whereIn('status', ['terkonfirmasi', 'selesai'])
+            ->whereYear('booking_date', now()->year)
+            ->whereMonth('booking_date', now()->month)
+            ->sum('total_price');
+
+        $activeCourtsCount ??= \App\Models\Court::whereIn('venue_id', $ownerVenueIds)
+            ->where('is_active', true)
+            ->count();
+
+        $recentBookings ??= \App\Models\Booking::with([
+            'customer',
+            'court' => fn ($query) => $query->withTrashed()->with('venue'),
+        ])
+            ->whereIn('court_id', $ownerCourtIds)
+            ->latest()
+            ->limit(10)
+            ->get();
+    @endphp
+
     <div class="flex flex-col gap-6">
         <div>
             <h1 class="text-2xl font-bold text-ink">{{ __('Dasbor Pemilik') }}</h1>
@@ -10,31 +42,42 @@
             <!-- Booking hari ini: Biru (jumlah umum) -->
             <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Booking hari ini') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">0</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $todayBookingsCount }}</div>
             </div>
 
             <!-- Menunggu verifikasi DP: Merah (butuh tindakan) -->
             <div class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-[#EF4444] bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Menunggu verifikasi DP') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-[#EF4444]">0</div>
+                <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-[#EF4444]">{{ $pendingVerificationCount }}</div>
             </div>
 
             <!-- Pendapatan bulan ini: Hijau (pendapatan) -->
             <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-[#22C55E] bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Pendapatan bulan ini') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-[#22C55E]">Rp 0</div>
+                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-[#22C55E]">
+                    Rp {{ number_format($monthlyRevenue, 0, ',', '.') }}
+                </div>
             </div>
 
             <!-- Lapangan aktif: Biru (jumlah umum) -->
             <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Lapangan aktif') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">0</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $activeCourtsCount }}</div>
             </div>
         </div>
 
         <!-- Tabel Booking Terbaru -->
         <div class="rounded-xl border border-line bg-card p-6 shadow-none">
-            <h2 class="text-lg font-bold text-ink mb-4">{{ __('Booking terbaru') }}</h2>
+            <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-lg font-bold text-ink">{{ __('Booking terbaru') }}</h2>
+                <a
+                    href="{{ route('owner.bookings.index') }}"
+                    class="text-sm font-medium text-brand hover:underline"
+                    wire:navigate
+                >
+                    {{ __('Lihat semua booking') }} &rarr;
+                </a>
+            </div>
 
             <div class="overflow-x-auto rounded-lg border border-line">
                 <table class="w-full text-left text-sm text-ink">
@@ -48,14 +91,56 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line bg-card">
-                        <tr>
-                            <td colspan="5" class="p-6">
-                                <!-- Keadaan kosong: Kotak garis putus-putus hijau -->
-                                <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
-                                    <p class="text-sm text-ink font-medium">{{ __('Belum ada data booking terbaru.') }}</p>
-                                </div>
-                            </td>
-                        </tr>
+                        @forelse ($recentBookings as $booking)
+                            <tr>
+                                <td class="px-4 py-3 font-semibold text-ink">
+                                    <a
+                                        href="{{ route('owner.bookings.show', $booking) }}"
+                                        class="text-brand hover:underline"
+                                        wire:navigate
+                                    >
+                                        {{ $booking->code }}
+                                    </a>
+                                    <div class="mt-0.5 text-xs font-normal text-muted">
+                                        {{ $booking->customer?->name }}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 text-ink">
+                                    <div class="font-medium">{{ $booking->court?->name ?? '-' }}</div>
+                                    <div class="text-xs text-muted">{{ $booking->court?->venue?->name ?? '-' }}</div>
+                                </td>
+                                <td class="px-4 py-3 text-ink">
+                                    <div class="font-medium">
+                                        {{ $booking->booking_date?->locale('id')->translatedFormat('l, d M Y') }}
+                                    </div>
+                                    <div class="text-xs text-muted">
+                                        {{ sprintf('%02d.00–%02d.00', $booking->start_hour, $booking->end_hour) }}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <x-booking-status-badge :status="$booking->status" />
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <flux:button
+                                        variant="outline"
+                                        size="sm"
+                                        :href="route('owner.bookings.show', $booking)"
+                                        wire:navigate
+                                    >
+                                        {{ __('Detail') }}
+                                    </flux:button>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="p-6">
+                                    <!-- Keadaan kosong: Kotak garis putus-putus hijau -->
+                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+                                        <p class="text-sm text-ink font-medium">{{ __('Belum ada data booking terbaru.') }}</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

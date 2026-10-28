@@ -2,11 +2,15 @@
 
 namespace App\Livewire;
 
+use App\Http\Requests\StoreBookingRequest;
 use App\Models\BookingSlot;
 use App\Models\Court;
 use App\Models\Venue;
+use App\Services\BookingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class VenueBooking extends Component
@@ -23,20 +27,24 @@ class VenueBooking extends Component
 
     public ?string $bookingNotice = null;
 
+    public ?string $bookingError = null;
+
     public function mount(Venue $venue, ?string $initialDate = null): void
     {
         $this->venue = $venue;
         $rawDate = $initialDate ?? (string) request()->query('date', '');
-        $this->date = $this->normalizeDate($rawDate);
+        $this->date = $this->parseDateOrToday($rawDate);
     }
 
     public function updatedDate(string $value): void
     {
-        $this->date = $this->normalizeDate($value);
+        $this->date = $this->parseDateOrToday($value);
         $this->selectedCourtId = null;
         $this->selectedStartHour = null;
         $this->duration = 1;
         $this->bookingNotice = null;
+        $this->bookingError = null;
+        $this->resetErrorBag();
     }
 
     public function selectDate(string $value): void
@@ -46,6 +54,10 @@ class VenueBooking extends Component
 
     public function selectSlot(int $courtId, int $hour): void
     {
+        $this->resetErrorBag();
+        $this->bookingError = null;
+        $this->bookingNotice = null;
+
         $court = $this->venue->courts()
             ->where('is_active', true)
             ->whereKey($courtId)
@@ -67,24 +79,17 @@ class VenueBooking extends Component
 
         $this->selectedCourtId = $court->id;
         $this->selectedStartHour = $hour;
-        $this->bookingNotice = null;
 
         $maxDuration = $this->maxDurationFor($court->id, $hour, $occupied);
-        $this->duration = max(1, min($this->duration, $maxDuration));
+        $this->duration = max(1, min($this->duration, max(1, $maxDuration)));
     }
 
     public function setDuration(int $hours): void
     {
-        $maxConfig = (int) config('kapanmain.max_duration_hours', 4);
-        $clamped = max(1, min($hours, $maxConfig));
-
-        if ($this->selectedCourtId !== null && $this->selectedStartHour !== null) {
-            $occupied = $this->occupiedSlotsMap([$this->selectedCourtId]);
-            $maxAvailable = $this->maxDurationFor($this->selectedCourtId, $this->selectedStartHour, $occupied);
-            $clamped = max(1, min($clamped, max(1, $maxAvailable)));
-        }
-
-        $this->duration = $clamped;
+        $this->resetErrorBag();
+        $this->bookingError = null;
+        $this->bookingNotice = null;
+        $this->duration = $hours;
     }
 
     public function updatedDuration(mixed $value): void
@@ -92,8 +97,12 @@ class VenueBooking extends Component
         $this->setDuration((int) $value);
     }
 
-    public function bookNow(): void
+    public function bookNow(BookingService $bookingService): void
     {
+        $this->resetErrorBag();
+        $this->bookingError = null;
+        $this->bookingNotice = null;
+
         $user = auth()->user();
 
         if ($user === null) {
@@ -108,11 +117,39 @@ class VenueBooking extends Component
             return;
         }
 
-        if ($this->selectedCourtId === null || $this->selectedStartHour === null) {
-            return;
+        $formRequest = new StoreBookingRequest;
+
+        try {
+            /** @var array{court_id: int|string, date: string, start_hour: int|string, duration: int|string} $validated */
+            $validated = Validator::make([
+                'court_id' => $this->selectedCourtId,
+                'date' => $this->date,
+                'start_hour' => $this->selectedStartHour,
+                'duration' => $this->duration,
+            ], $formRequest->rules(), $formRequest->messages())->validate();
+
+            $court = Court::with('venue')->findOrFail((int) $validated['court_id']);
+            $start = (int) $validated['start_hour'];
+            $duration = (int) $validated['duration'];
+
+            $booking = $bookingService->create(
+                $user,
+                $court,
+                (string) $validated['date'],
+                $start,
+                $start + $duration,
+            );
+        } catch (ValidationException $e) {
+            /** @var string|null $firstMessage */
+            $firstMessage = collect($e->errors())->flatten()->first();
+            $this->bookingError = $firstMessage;
+
+            throw $e;
         }
 
-        $this->bookingNotice = 'Jadwal telah dipilih.';
+        session()->flash('status', 'Pemesanan berhasil dibuat. Silakan unggah bukti pembayaran DP sebelum batas waktu berakhir.');
+
+        $this->redirect(route('customer.bookings.show', $booking));
     }
 
     public function isPastHour(int $hour): bool
@@ -170,23 +207,17 @@ class VenueBooking extends Component
         return $max;
     }
 
-    private function normalizeDate(string $rawDate): string
+    private function parseDateOrToday(string $rawDate): string
     {
-        $today = now()->startOfDay();
-        $maxDay = $today->copy()->addDays((int) config('kapanmain.max_days_ahead', 30));
-
         if ($rawDate !== '') {
             try {
-                $parsed = Carbon::parse($rawDate)->startOfDay();
-                if (! $parsed->lt($today) && ! $parsed->gt($maxDay)) {
-                    return $parsed->toDateString();
-                }
+                return Carbon::parse($rawDate)->startOfDay()->toDateString();
             } catch (\Throwable) {
                 //
             }
         }
 
-        return $today->toDateString();
+        return now()->startOfDay()->toDateString();
     }
 
     public function render(): View
@@ -212,11 +243,11 @@ class VenueBooking extends Component
             : (int) config('kapanmain.max_duration_hours', 4);
 
         $hasSelection = $selectedCourt !== null && $this->selectedStartHour !== null && $maxAvailableDuration >= 1;
-        $duration = $hasSelection ? max(1, min($this->duration, $maxAvailableDuration)) : $this->duration;
-        $endHour = ($hasSelection && $this->selectedStartHour !== null) ? $this->selectedStartHour + $duration : null;
+        $displayDuration = $hasSelection ? max(1, min($this->duration, $maxAvailableDuration)) : max(1, min($this->duration, (int) config('kapanmain.max_duration_hours', 4)));
+        $endHour = ($hasSelection && $this->selectedStartHour !== null) ? $this->selectedStartHour + $displayDuration : null;
 
         $pricePerHour = $selectedCourt !== null ? (int) $selectedCourt->price_per_hour : 0;
-        $totalPrice = $hasSelection ? $pricePerHour * $duration : 0;
+        $totalPrice = $hasSelection ? $pricePerHour * $displayDuration : 0;
         $dpPercent = (int) config('kapanmain.dp_percent', 50);
         $dpAmount = $totalPrice > 0 ? (int) ceil($totalPrice * $dpPercent / 100) : 0;
 
@@ -239,7 +270,7 @@ class VenueBooking extends Component
             'occupied' => $occupied,
             'selectedCourt' => $selectedCourt,
             'hasSelection' => $hasSelection,
-            'duration' => $duration,
+            'duration' => $displayDuration,
             'endHour' => $endHour,
             'maxAvailableDuration' => $maxAvailableDuration,
             'maxConfigDuration' => (int) config('kapanmain.max_duration_hours', 4),
@@ -254,4 +285,3 @@ class VenueBooking extends Component
         ]);
     }
 }
-

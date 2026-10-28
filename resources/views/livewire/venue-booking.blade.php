@@ -244,6 +244,19 @@
             </div>
         </div>
 
+        @php
+            $panelError = $bookingError ?? ($errors->any() ? $errors->first() : null);
+        @endphp
+
+        @if ($panelError)
+            <div
+                class="mt-4 rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-900 dark:border-red-700 dark:bg-red-950/80 dark:text-red-200"
+                data-test="booking-error"
+            >
+                {{ $panelError }}
+            </div>
+        @endif
+
         @if ($isNonCustomerUser)
             <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-950 dark:border-amber-700 dark:bg-amber-950/80 dark:text-amber-200">
                 {{ __('Masuk sebagai pelanggan untuk memesan') }}

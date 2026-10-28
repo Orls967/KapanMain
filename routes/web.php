@@ -3,8 +3,11 @@
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VenueController as AdminVenueController;
+use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
 use App\Http\Controllers\DashboardRedirectController;
+use App\Http\Controllers\Owner\BookingController as OwnerBookingController;
 use App\Http\Controllers\Owner\CourtController;
+use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\Owner\VenueController;
 use App\Http\Controllers\PublicVenueController;
 use Illuminate\Support\Facades\Route;
@@ -28,18 +31,23 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 // Pemilik
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
-    Route::view('dashboard', 'owner.dashboard')->name('dashboard');
+    Route::get('dashboard', OwnerDashboardController::class)->name('dashboard');
     Route::resource('venues', VenueController::class)->except(['destroy']);
     Route::resource('venues.courts', CourtController::class)
         ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
         ->shallow();
-    Route::view('bookings', 'placeholder', ['feature' => 'Booking'])->name('bookings.index');
+    Route::get('bookings', [OwnerBookingController::class, 'index'])->name('bookings.index');
+    Route::get('bookings/{booking}', [OwnerBookingController::class, 'show'])->name('bookings.show');
+    Route::patch('bookings/{booking}/cancel', [OwnerBookingController::class, 'cancel'])->name('bookings.cancel');
     Route::view('reports', 'placeholder', ['feature' => 'Laporan'])->name('reports.index');
 });
 
 // Pelanggan
 Route::middleware(['auth', 'role:customer'])->name('customer.')->group(function () {
-    Route::view('my-bookings', 'customer.bookings.index')->name('bookings.index');
+    Route::post('bookings', [CustomerBookingController::class, 'store'])->name('bookings.store');
+    Route::get('my-bookings', [CustomerBookingController::class, 'index'])->name('bookings.index');
+    Route::get('my-bookings/{booking}', [CustomerBookingController::class, 'show'])->name('bookings.show');
+    Route::patch('bookings/{booking}/cancel', [CustomerBookingController::class, 'cancel'])->name('bookings.cancel');
 });
 
 require __DIR__.'/settings.php';

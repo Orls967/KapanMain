@@ -2,7 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\BookingSlot;
+use App\Models\Court;
 use App\Models\User;
+use App\Models\Venue;
+use App\Services\BookingService;
 use Illuminate\Database\Seeder;
 
 class DemoSeeder extends Seeder
@@ -182,6 +186,84 @@ class DemoSeeder extends Seeder
                 'is_active' => true,
                 'email_verified_at' => now(),
             ])->save();
+        }
+
+        $bookingService = app(BookingService::class);
+        $tomorrow = now()->addDay()->toDateString();
+
+        $demoBookings = [
+            [
+                'customer_email' => 'customer1@kapanmain.test',
+                'venue_slug' => 'borneo-sport-center',
+                'court_name' => 'Lapangan Futsal A',
+                'start_hour' => 10,
+                'end_hour' => 12,
+                'status' => 'terkonfirmasi',
+            ],
+            [
+                'customer_email' => 'customer2@kapanmain.test',
+                'venue_slug' => 'borneo-sport-center',
+                'court_name' => 'Lapangan Badminton 1',
+                'start_hour' => 14,
+                'end_hour' => 16,
+                'status' => 'menunggu_pembayaran',
+            ],
+            [
+                'customer_email' => 'customer3@kapanmain.test',
+                'venue_slug' => 'borneo-sport-center',
+                'court_name' => 'Lapangan Mini Soccer Utama',
+                'start_hour' => 16,
+                'end_hour' => 17,
+                'status' => 'terkonfirmasi',
+            ],
+            [
+                'customer_email' => 'customer1@kapanmain.test',
+                'venue_slug' => 'banua-arena-sport',
+                'court_name' => 'Lapangan Futsal Sintetis',
+                'start_hour' => 19,
+                'end_hour' => 21,
+                'status' => 'menunggu_pembayaran',
+            ],
+        ];
+
+        foreach ($demoBookings as $item) {
+            $customer = User::where('email', $item['customer_email'])->first();
+            $venue = Venue::where('slug', $item['venue_slug'])->first();
+
+            if (! $customer || ! $venue) {
+                continue;
+            }
+
+            $court = Court::where('venue_id', $venue->id)
+                ->where('name', $item['court_name'])
+                ->first();
+
+            if (! $court) {
+                continue;
+            }
+
+            $slotAlreadyExists = BookingSlot::query()
+                ->where('court_id', $court->id)
+                ->whereDate('slot_date', $tomorrow)
+                ->whereBetween('slot_hour', [$item['start_hour'], $item['end_hour'] - 1])
+                ->where('is_active', true)
+                ->exists();
+
+            if ($slotAlreadyExists) {
+                continue;
+            }
+
+            $booking = $bookingService->create(
+                $customer,
+                $court,
+                $tomorrow,
+                $item['start_hour'],
+                $item['end_hour'],
+            );
+
+            if ($item['status'] !== 'menunggu_pembayaran') {
+                $booking->forceFill(['status' => $item['status']])->save();
+            }
         }
     }
 }
