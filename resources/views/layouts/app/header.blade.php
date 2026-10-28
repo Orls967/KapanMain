@@ -8,17 +8,19 @@
             <div class="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 <!-- Sisi Kiri: Tombol mobile + Logo teks KapanMain -->
                 <div class="flex items-center gap-3">
-                    <button
-                        type="button"
-                        class="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/90 hover:bg-white/10 hover:text-white"
-                        x-data
-                        x-on:click="$dispatch('toggle-mobile-menu')"
-                        aria-label="{{ __('Buka menu navigasi') }}"
-                    >
-                        <flux:icon icon="bars-2" class="size-5" />
-                    </button>
+                    @auth
+                        <button
+                            type="button"
+                            class="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/90 hover:bg-white/10 hover:text-white"
+                            x-data
+                            x-on:click="$dispatch('toggle-mobile-menu')"
+                            aria-label="{{ __('Buka menu navigasi') }}"
+                        >
+                            <flux:icon icon="bars-2" class="size-5" />
+                        </button>
+                    @endauth
 
-                    <a href="{{ route('dashboard') }}" class="text-xl font-bold tracking-tight text-white hover:text-white" wire:navigate>
+                    <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" class="text-xl font-bold tracking-tight text-white hover:text-white" wire:navigate>
                         KapanMain
                     </a>
                 </div>
@@ -28,7 +30,7 @@
                     @if (auth()->check() && auth()->user()->isRole('customer'))
                         <a
                             href="{{ route('home') }}"
-                            class="h-14 inline-flex items-center px-3.5 text-sm font-medium transition-colors border-b-[3px] {{ request()->routeIs('home', 'venues.*', 'customer.explore') ? 'border-[var(--color-active-nav)] text-white font-semibold' : 'border-transparent text-white/80 hover:text-white hover:bg-white/10' }}"
+                            class="h-14 inline-flex items-center px-3.5 text-sm font-medium transition-colors border-b-[3px] {{ request()->routeIs('home', 'venues.*') ? 'border-[var(--color-active-nav)] text-white font-semibold' : 'border-transparent text-white/80 hover:text-white hover:bg-white/10' }}"
                             wire:navigate
                         >
                             {{ __('Cari Lapangan') }}
@@ -166,7 +168,7 @@
                 @if (auth()->check() && auth()->user()->isRole('customer'))
                     <a
                         href="{{ route('home') }}"
-                        class="block rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('home', 'venues.*', 'customer.explore') ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
+                        class="block rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('home', 'venues.*') ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
                         wire:navigate
                     >
                         {{ __('Cari Lapangan') }}

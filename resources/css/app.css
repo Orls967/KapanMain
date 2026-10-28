@@ -373,6 +373,10 @@ html[data-theme="sistem"] body.bg-page [class*="border-l-[#1D4ED8]"] {
     border-left-color: #DC2626 !important;
 }
 
+html[data-theme="sistem"] body.bg-page [class*="border-t-[#1D4ED8]"] {
+    border-top-color: #DC2626 !important;
+}
+
 html[data-theme="sistem"] body.bg-page [class*="text-[#1D4ED8]"] {
     color: #DC2626 !important;
 }
@@ -512,4 +516,35 @@ dialog[data-flux-modal] {
     background-color: var(--color-card) !important;
     border-color: var(--color-line) !important;
     color: var(--color-ink) !important;
+}
+
+/* Sel grid jadwal lapangan */
+.slot-cell-available {
+    background-color: var(--color-positive-light) !important;
+    color: var(--color-positive-text) !important;
+    border-color: var(--color-positive) !important;
+}
+
+.slot-cell-available:hover {
+    background-color: var(--color-positive) !important;
+    color: #FFFFFF !important;
+}
+
+.slot-cell-selected {
+    background-color: var(--color-brand) !important;
+    color: #FFFFFF !important;
+    border-color: var(--color-brand-hover) !important;
+}
+
+.slot-cell-occupied {
+    background-color: var(--color-neutral-badge-light) !important;
+    color: var(--color-neutral-badge-text) !important;
+    border-color: var(--color-neutral-badge) !important;
+}
+
+.slot-cell-past {
+    background-color: var(--color-input) !important;
+    color: var(--color-muted) !important;
+    border-color: var(--color-line) !important;
+    opacity: 0.5;
 }

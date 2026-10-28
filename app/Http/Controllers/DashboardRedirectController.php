@@ -15,7 +15,7 @@ class DashboardRedirectController extends Controller
         $route = match ($request->user()->role) {
             'admin' => 'admin.dashboard',
             'owner' => 'owner.dashboard',
-            'customer' => 'customer.bookings.index',
+            'customer' => 'home',
             default => abort(403),
         };
 

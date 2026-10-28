@@ -6,11 +6,12 @@ use App\Http\Controllers\Admin\VenueController as AdminVenueController;
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Owner\CourtController;
 use App\Http\Controllers\Owner\VenueController;
+use App\Http\Controllers\PublicVenueController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman publik / pencarian venue
-Route::view('/', 'placeholder', ['feature' => 'Cari Lapangan'])->name('home');
-Route::view('venues', 'placeholder', ['feature' => 'Cari Lapangan'])->name('venues.index');
+// Halaman publik / pencarian dan detail venue
+Route::get('/', [PublicVenueController::class, 'index'])->name('home');
+Route::get('venues/{venue:slug}', [PublicVenueController::class, 'show'])->name('venues.show');
 
 Route::get('dashboard', DashboardRedirectController::class)
     ->middleware(['auth'])
@@ -39,7 +40,6 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
 // Pelanggan
 Route::middleware(['auth', 'role:customer'])->name('customer.')->group(function () {
     Route::view('my-bookings', 'customer.bookings.index')->name('bookings.index');
-    Route::view('explore', 'placeholder', ['feature' => 'Cari Lapangan'])->name('explore');
 });
 
 require __DIR__.'/settings.php';

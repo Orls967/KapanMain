@@ -55,7 +55,7 @@ class RoleAccessTest extends TestCase
 
         $this->actingAs($this->userWithRole('customer'))
             ->get('/dashboard')
-            ->assertRedirect(route('customer.bookings.index'));
+            ->assertRedirect(route('home'));
     }
 
     public function test_each_role_can_open_its_own_dashboard(): void
