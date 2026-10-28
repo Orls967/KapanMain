@@ -12,10 +12,15 @@ class DashboardController extends Controller
 {
     public function __invoke(): View
     {
-        $activeVenuesCount = Venue::where('status', 'active')->count();
         $pendingVenuesCount = Venue::where('status', 'pending')->count();
+        $activeVenuesCount = Venue::where('status', 'active')->count();
+        $ownersCount = User::where('role', 'owner')->count();
+        $customersCount = User::where('role', 'customer')->count();
+        $monthlyBookingsCount = Booking::query()
+            ->whereYear('booking_date', now()->year)
+            ->whereMonth('booking_date', now()->month)
+            ->count();
         $usersCount = User::count();
-        $bookingsCount = Booking::count();
 
         $pendingVenues = Venue::with('owner')
             ->where('status', 'pending')
@@ -23,10 +28,13 @@ class DashboardController extends Controller
             ->get();
 
         return view('admin.dashboard', [
-            'activeVenuesCount' => $activeVenuesCount,
             'pendingVenuesCount' => $pendingVenuesCount,
+            'activeVenuesCount' => $activeVenuesCount,
+            'ownersCount' => $ownersCount,
+            'customersCount' => $customersCount,
+            'monthlyBookingsCount' => $monthlyBookingsCount,
             'usersCount' => $usersCount,
-            'bookingsCount' => $bookingsCount,
+            'bookingsCount' => $monthlyBookingsCount,
             'pendingVenues' => $pendingVenues,
         ]);
     }

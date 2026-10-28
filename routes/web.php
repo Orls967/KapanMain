@@ -10,6 +10,7 @@ use App\Http\Controllers\Owner\BookingController as OwnerBookingController;
 use App\Http\Controllers\Owner\CourtController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\Owner\PaymentController as OwnerPaymentController;
+use App\Http\Controllers\Owner\ReportController as OwnerReportController;
 use App\Http\Controllers\Owner\VenueController;
 use App\Http\Controllers\PublicVenueController;
 use Illuminate\Support\Facades\Route;
@@ -45,7 +46,8 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::patch('payments/{payment}/verify', [OwnerPaymentController::class, 'verify'])->name('payments.verify');
     Route::patch('payments/{payment}/reject', [OwnerPaymentController::class, 'reject'])->name('payments.reject');
     Route::get('payments/{payment}/proof', [OwnerPaymentController::class, 'proof'])->name('payments.proof');
-    Route::view('reports', 'placeholder', ['feature' => 'Laporan'])->name('reports.index');
+    Route::get('reports', [OwnerReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/export', [OwnerReportController::class, 'export'])->name('reports.export');
 });
 
 // Pelanggan

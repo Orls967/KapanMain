@@ -1,9 +1,12 @@
 <x-layouts::app :title="__('Dasbor Admin')">
     @php
-        $activeVenuesCount ??= \App\Models\Venue::where('status', 'active')->count();
         $pendingVenuesCount ??= \App\Models\Venue::where('status', 'pending')->count();
-        $usersCount ??= \App\Models\User::count();
-        $bookingsCount ??= \App\Models\Booking::count();
+        $activeVenuesCount ??= \App\Models\Venue::where('status', 'active')->count();
+        $ownersCount ??= \App\Models\User::where('role', 'owner')->count();
+        $customersCount ??= \App\Models\User::where('role', 'customer')->count();
+        $monthlyBookingsCount ??= \App\Models\Booking::whereYear('booking_date', now()->year)
+            ->whereMonth('booking_date', now()->month)
+            ->count();
         $pendingVenues ??= \App\Models\Venue::with('owner')->where('status', 'pending')->latest()->get();
     @endphp
 
@@ -13,30 +16,36 @@
             <p class="mt-1 text-sm text-muted">{{ __('Ringkasan sistem dan verifikasi venue platform.') }}</p>
         </div>
 
-        <!-- 4 Kartu Angka Beraksen -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <!-- Venue aktif: Hijau (aktif) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-[#22C55E] bg-card p-5 shadow-none">
-                <div class="text-sm font-medium text-muted">{{ __('Venue aktif') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-[#22C55E]">{{ $activeVenuesCount }}</div>
-            </div>
-
+        <!-- 5 Kartu Angka Beraksen -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <!-- Venue menunggu verifikasi: Merah (butuh tindakan) -->
             <div class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-[#EF4444] bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Venue menunggu verifikasi') }}</div>
                 <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-[#EF4444]">{{ $pendingVenuesCount }}</div>
             </div>
 
-            <!-- Pengguna: Biru (jumlah umum) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
-                <div class="text-sm font-medium text-muted">{{ __('Pengguna') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $usersCount }}</div>
+            <!-- Venue aktif: Hijau (aktif) -->
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-[#22C55E] bg-card p-5 shadow-none">
+                <div class="text-sm font-medium text-muted">{{ __('Venue aktif') }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-[#22C55E]">{{ $activeVenuesCount }}</div>
             </div>
 
-            <!-- Booking: Biru (jumlah umum) -->
+            <!-- Pemilik: Biru (jumlah umum) -->
             <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
-                <div class="text-sm font-medium text-muted">{{ __('Booking') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $bookingsCount }}</div>
+                <div class="text-sm font-medium text-muted">{{ __('Pemilik') }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $ownersCount }}</div>
+            </div>
+
+            <!-- Pelanggan: Biru (jumlah umum) -->
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+                <div class="text-sm font-medium text-muted">{{ __('Pelanggan') }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $customersCount }}</div>
+            </div>
+
+            <!-- Booking bulan ini: Biru (jumlah umum) -->
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+                <div class="text-sm font-medium text-muted">{{ __('Booking bulan ini') }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $monthlyBookingsCount }}</div>
             </div>
         </div>
 

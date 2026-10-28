@@ -131,16 +131,16 @@
                                             >
                                                 {{ __('Verifikasi') }}
                                             </flux:button>
-                                        @else
-                                            <flux:button
-                                                variant="outline"
-                                                size="sm"
-                                                :href="route('owner.bookings.show', $booking)"
-                                                wire:navigate
-                                            >
-                                                {{ __('Detail') }}
-                                            </flux:button>
                                         @endif
+
+                                        <flux:button
+                                            variant="outline"
+                                            size="sm"
+                                            :href="route('owner.bookings.show', $booking)"
+                                            wire:navigate
+                                        >
+                                            {{ __('Detail') }}
+                                        </flux:button>
                                     </div>
                                 </td>
                             </tr>

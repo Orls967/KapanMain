@@ -44,6 +44,7 @@ class DashboardController extends Controller
             ])
             ->whereIn('court_id', $courtIds)
             ->latest()
+            ->orderByDesc('id')
             ->limit(10)
             ->get();
 
