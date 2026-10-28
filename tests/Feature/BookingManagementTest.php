@@ -16,6 +16,13 @@ class BookingManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(now()->startOfDay()->setHour(7));
+    }
+
     public function test_customer_can_create_booking_from_livewire_grid_and_post_route(): void
     {
         $customer = User::factory()->create(['role' => 'customer']);
@@ -199,12 +206,16 @@ class BookingManagementTest extends TestCase
         $booking = Booking::firstOrFail();
 
         // Sebelum dibatalkan, slot jam 9 berstatus terisi di grid
-        $this->get(route('venues.show', ['venue' => $venue, 'date' => $tomorrow]))
-            ->assertOk()
-            ->assertSee(
-                sprintf('data-slot="%d-9" data-court-id="%d" data-hour="9" data-slot-status="terisi"', $court->id, $court->id),
-                false,
-            );
+        $beforeCancelResponse = $this->get(route('venues.show', ['venue' => $venue, 'date' => $tomorrow]));
+        $beforeCancelResponse->assertOk();
+        $this->assertMatchesRegularExpression(
+            sprintf(
+                '/data-slot="%d-9"\s+data-court-id="%d"\s+data-hour="9"\s+data-slot-status="terisi"/',
+                $court->id,
+                $court->id,
+            ),
+            $beforeCancelResponse->getContent(),
+        );
 
         // Batalkan booking
         $this->patch(route('customer.bookings.cancel', $booking))
@@ -220,12 +231,16 @@ class BookingManagementTest extends TestCase
         }
 
         // Setelah dibatalkan, grid langsung menampilkan slot kosong kembali
-        $this->get(route('venues.show', ['venue' => $venue, 'date' => $tomorrow]))
-            ->assertOk()
-            ->assertSee(
-                sprintf('data-slot="%d-9" data-court-id="%d" data-hour="9" data-slot-status="kosong"', $court->id, $court->id),
-                false,
-            );
+        $afterCancelResponse = $this->get(route('venues.show', ['venue' => $venue, 'date' => $tomorrow]));
+        $afterCancelResponse->assertOk();
+        $this->assertMatchesRegularExpression(
+            sprintf(
+                '/data-slot="%d-9"\s+data-court-id="%d"\s+data-hour="9"\s+data-slot-status="kosong"/',
+                $court->id,
+                $court->id,
+            ),
+            $afterCancelResponse->getContent(),
+        );
     }
 
     public function test_owner_can_view_and_cancel_own_venue_booking_and_other_owner_gets_403(): void
@@ -298,4 +313,3 @@ class BookingManagementTest extends TestCase
         ]);
     }
 }
-

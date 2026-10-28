@@ -16,6 +16,13 @@ class PublicVenueScheduleTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(now()->startOfDay()->setHour(7));
+    }
+
     public function test_home_displays_active_venues_and_hides_pending_or_inactive_venues(): void
     {
         $activeVenue = Venue::factory()->create([
@@ -173,15 +180,23 @@ class PublicVenueScheduleTest extends TestCase
             ->assertSee('Lapangan Futsal 1');
 
         // Jam 10 dengan is_active = 1 ditandai terisi
-        $response->assertSee(
-            sprintf('data-slot="%d-10" data-court-id="%d" data-hour="10" data-slot-status="terisi"', $court->id, $court->id),
-            false,
+        $this->assertMatchesRegularExpression(
+            sprintf(
+                '/data-slot="%d-10"\s+data-court-id="%d"\s+data-hour="10"\s+data-slot-status="terisi"/',
+                $court->id,
+                $court->id,
+            ),
+            $response->getContent(),
         );
 
         // Jam 11 dengan is_active = NULL tetap ditandai kosong (tersedia)
-        $response->assertSee(
-            sprintf('data-slot="%d-11" data-court-id="%d" data-hour="11" data-slot-status="kosong"', $court->id, $court->id),
-            false,
+        $this->assertMatchesRegularExpression(
+            sprintf(
+                '/data-slot="%d-11"\s+data-court-id="%d"\s+data-hour="11"\s+data-slot-status="kosong"/',
+                $court->id,
+                $court->id,
+            ),
+            $response->getContent(),
         );
     }
 
@@ -223,4 +238,3 @@ class PublicVenueScheduleTest extends TestCase
             ->assertSee('Masuk sebagai pelanggan untuk memesan');
     }
 }
-
