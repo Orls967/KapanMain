@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\VenueController as AdminVenueController;
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Owner\CourtController;
 use App\Http\Controllers\Owner\VenueController;
@@ -15,9 +18,11 @@ Route::get('dashboard', DashboardRedirectController::class)
 
 // Admin
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('dashboard', 'admin.dashboard')->name('dashboard');
-    Route::view('venues', 'placeholder', ['feature' => 'Verifikasi Venue'])->name('venues.index');
-    Route::view('users', 'placeholder', ['feature' => 'Pengguna'])->name('users.index');
+    Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
+    Route::get('venues', [AdminVenueController::class, 'index'])->name('venues.index');
+    Route::patch('venues/{venue}/status', [AdminVenueController::class, 'updateStatus'])->name('venues.status');
+    Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.status');
 });
 
 // Pemilik
