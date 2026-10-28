@@ -97,7 +97,7 @@ class BookingController extends Controller
             ->with([
                 'customer',
                 'court' => fn ($query) => $query->withTrashed()->with('venue'),
-                'payments',
+                'payments' => fn ($query) => $query->with('verifier')->latest(),
             ])
             ->whereIn('court_id', $courtIds)
             ->findOrFail($booking->id);
@@ -105,6 +105,48 @@ class BookingController extends Controller
         return view('owner.bookings.show', [
             'booking' => $ownedBooking,
         ]);
+    }
+
+    public function complete(Request $request, Booking $booking): RedirectResponse
+    {
+        Gate::authorize('complete', $booking);
+
+        $venueIds = $request->user()->venues()->pluck('id');
+        $courtIds = Court::withTrashed()->whereIn('venue_id', $venueIds)->pluck('id');
+
+        $ownedBooking = Booking::query()
+            ->whereIn('court_id', $courtIds)
+            ->findOrFail($booking->id);
+
+        if ($ownedBooking->status !== 'terkonfirmasi') {
+            $message = 'Booking hanya dapat ditandai selesai saat berstatus terkonfirmasi.';
+
+            return redirect()
+                ->route('owner.bookings.show', $ownedBooking)
+                ->with('error', $message)
+                ->withErrors(['booking' => $message]);
+        }
+
+        $scheduleEndAt = Carbon::parse($ownedBooking->booking_date->toDateString())
+            ->startOfDay()
+            ->addHours((int) $ownedBooking->end_hour);
+
+        if (now()->lt($scheduleEndAt)) {
+            $message = 'Booking baru dapat ditandai selesai setelah tanggal dan jam selesai bermain lewat.';
+
+            return redirect()
+                ->route('owner.bookings.show', $ownedBooking)
+                ->with('error', $message)
+                ->withErrors(['booking' => $message]);
+        }
+
+        $ownedBooking->forceFill([
+            'status' => 'selesai',
+        ])->save();
+
+        return redirect()
+            ->route('owner.bookings.show', $ownedBooking)
+            ->with('status', 'Booking berhasil ditandai selesai.');
     }
 
     public function cancel(Request $request, Booking $booking, BookingService $bookingService): RedirectResponse

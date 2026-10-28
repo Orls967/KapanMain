@@ -121,14 +121,27 @@
                                     <x-booking-status-badge :status="$booking->status" />
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    <flux:button
-                                        variant="outline"
-                                        size="sm"
-                                        :href="route('owner.bookings.show', $booking)"
-                                        wire:navigate
-                                    >
-                                        {{ __('Detail') }}
-                                    </flux:button>
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        @if ($booking->status === 'menunggu_verifikasi')
+                                            <flux:button
+                                                variant="primary"
+                                                size="sm"
+                                                :href="route('owner.bookings.show', $booking)"
+                                                wire:navigate
+                                            >
+                                                {{ __('Verifikasi') }}
+                                            </flux:button>
+                                        @else
+                                            <flux:button
+                                                variant="outline"
+                                                size="sm"
+                                                :href="route('owner.bookings.show', $booking)"
+                                                wire:navigate
+                                            >
+                                                {{ __('Detail') }}
+                                            </flux:button>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty

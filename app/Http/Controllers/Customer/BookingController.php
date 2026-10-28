@@ -56,7 +56,10 @@ class BookingController extends Controller
 
         $ownedBooking = $request->user()
             ->bookings()
-            ->with(['court' => fn ($query) => $query->withTrashed()->with('venue'), 'payments'])
+            ->with([
+                'court' => fn ($query) => $query->withTrashed()->with('venue'),
+                'payments' => fn ($query) => $query->latest(),
+            ])
             ->findOrFail($booking->id);
 
         return view('customer.bookings.show', [
