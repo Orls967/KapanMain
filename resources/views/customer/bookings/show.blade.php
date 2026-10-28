@@ -28,7 +28,43 @@
         $payments = $booking->payments ?? collect();
     @endphp
 
-    <div class="flex flex-col gap-6">
+    <div
+        class="flex flex-col gap-6"
+        @if ($booking->status === 'menunggu_pembayaran' && $booking->expires_at)
+            x-data="{
+                expiresAtMs: {{ $booking->expires_at->timestamp * 1000 }},
+                remaining: {{ $remainingSeconds }},
+                expired: false,
+                timer: null,
+                reloadTimeout: null,
+                init() {
+                    this.updateRemaining();
+                    if (!this.expired) {
+                        this.timer = setInterval(() => this.updateRemaining(), 1000);
+                    }
+                },
+                updateRemaining() {
+                    const diff = Math.floor((this.expiresAtMs - Date.now()) / 1000);
+                    this.remaining = diff > 0 ? diff : 0;
+                    if (this.remaining <= 0 && !this.expired) {
+                        this.expired = true;
+                        if (this.timer) {
+                            clearInterval(this.timer);
+                            this.timer = null;
+                        }
+                        this.reloadTimeout = setTimeout(() => {
+                            window.location.reload();
+                        }, 3000);
+                    }
+                },
+                formattedTime() {
+                    const m = String(Math.floor(this.remaining / 60)).padStart(2, '0');
+                    const s = String(this.remaining % 60).padStart(2, '0');
+                    return m + ':' + s;
+                }
+            }"
+        @endif
+    >
         <!-- Navigasi & Header -->
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -98,24 +134,6 @@
         <!-- Hitung Mundur Batas Pembayaran DP -->
         @if ($booking->status === 'menunggu_pembayaran' && $booking->expires_at)
             <div
-                x-data="{
-                    expiresAtMs: {{ $booking->expires_at->timestamp * 1000 }},
-                    remaining: {{ $remainingSeconds }},
-                    timer: null,
-                    init() {
-                        this.updateRemaining();
-                        this.timer = setInterval(() => this.updateRemaining(), 1000);
-                    },
-                    updateRemaining() {
-                        const diff = Math.floor((this.expiresAtMs - Date.now()) / 1000);
-                        this.remaining = diff > 0 ? diff : 0;
-                    },
-                    formattedTime() {
-                        const m = String(Math.floor(this.remaining / 60)).padStart(2, '0');
-                        const s = String(this.remaining % 60).padStart(2, '0');
-                        return m + ':' + s;
-                    }
-                }"
                 class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-[#EF4444] bg-card p-5 shadow-none"
                 data-test="payment-countdown"
             >
@@ -285,7 +303,11 @@
                 </div>
 
                 @if ($canUploadProof)
-                    <div class="rounded-xl border border-line bg-card p-6 shadow-none">
+                    <div
+                        x-show="!expired"
+                        class="rounded-xl border border-line bg-card p-6 shadow-none"
+                        data-test="payment-upload-form"
+                    >
                         <h2 class="text-lg font-bold text-ink">{{ __('Unggah bukti pembayaran DP') }}</h2>
 
                         <div class="mt-3 rounded-lg border border-line bg-page p-3.5 text-xs text-ink">
@@ -347,6 +369,15 @@
                                 {{ __('Unggah bukti pembayaran') }}
                             </flux:button>
                         </form>
+                    </div>
+
+                    <div
+                        x-show="expired"
+                        x-cloak
+                        class="rounded-xl border border-red-300 bg-red-50 p-5 text-sm font-semibold text-red-900 dark:border-red-700 dark:bg-red-950/80 dark:text-red-200"
+                        data-test="payment-expired-message"
+                    >
+                        {{ __('Waktu pembayaran habis, booking kedaluwarsa') }}
                     </div>
                 @endif
             </div>

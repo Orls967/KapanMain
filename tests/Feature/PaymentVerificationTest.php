@@ -245,7 +245,7 @@ class PaymentVerificationTest extends TestCase
         $this->actingAs($owner)
             ->get(route('owner.dashboard'))
             ->assertOk()
-            ->assertSee($booking->booking_code)
+            ->assertSee($booking->code)
             ->assertSee('Verifikasi');
 
         // 4. Pemilik memverifikasi bukti kedua -> payment verified, booking terkonfirmasi
@@ -265,7 +265,7 @@ class PaymentVerificationTest extends TestCase
         $this->assertSame('terkonfirmasi', $booking->status);
 
         // 5. Sebelum jadwal bermain selesai, pemilik belum bisa menandai selesai
-        $beforeEnd = $booking->date->copy()->startOfDay()->setHour($booking->end_hour - 1);
+        $beforeEnd = $booking->booking_date->copy()->startOfDay()->setHour($booking->end_hour - 1);
         $this->travelTo($beforeEnd);
 
         $this->actingAs($owner)
@@ -277,7 +277,7 @@ class PaymentVerificationTest extends TestCase
         $this->assertSame('terkonfirmasi', $booking->fresh()->status);
 
         // 6. Setelah jadwal bermain selesai, pemilik bisa menandai booking selesai
-        $afterEnd = $booking->date->copy()->startOfDay()->setHour($booking->end_hour)->addMinute();
+        $afterEnd = $booking->booking_date->copy()->startOfDay()->setHour($booking->end_hour)->addMinute();
         $this->travelTo($afterEnd);
 
         $this->actingAs($owner)
@@ -285,6 +285,41 @@ class PaymentVerificationTest extends TestCase
             ->assertRedirect(route('owner.bookings.show', $booking));
 
         $this->assertSame('selesai', $booking->fresh()->status);
+    }
+
+    public function test_opening_expired_booking_detail_immediately_updates_status_to_kedaluwarsa_and_releases_slots(): void
+    {
+        [$owner, $customer, , $court, $booking] = $this->createBookingFixture();
+
+        $date = $booking->booking_date->toDateString();
+        $secondBooking = app(BookingService::class)->create($customer, $court, $date, 14, 16);
+
+        // Lewati batas waktu pembayaran (expires_at)
+        $this->travelTo($booking->expires_at->addMinute());
+
+        // 1. Pelanggan membuka halaman detail booking yang sudah lewat expires_at
+        $this->actingAs($customer)
+            ->get(route('customer.bookings.show', $booking))
+            ->assertOk()
+            ->assertSee('Kedaluwarsa');
+
+        $booking->refresh();
+        $this->assertSame('kedaluwarsa', $booking->status);
+        foreach ($booking->slots as $slot) {
+            $this->assertNull($slot->is_active);
+        }
+
+        // 2. Pemilik membuka halaman detail booking yang sudah lewat expires_at
+        $this->actingAs($owner)
+            ->get(route('owner.bookings.show', $secondBooking))
+            ->assertOk()
+            ->assertSee('Kedaluwarsa');
+
+        $secondBooking->refresh();
+        $this->assertSame('kedaluwarsa', $secondBooking->status);
+        foreach ($secondBooking->slots as $slot) {
+            $this->assertNull($slot->is_active);
+        }
     }
 }
 

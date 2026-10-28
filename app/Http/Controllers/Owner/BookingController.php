@@ -86,7 +86,7 @@ class BookingController extends Controller
         ]);
     }
 
-    public function show(Request $request, Booking $booking): View
+    public function show(Request $request, Booking $booking, BookingService $bookingService): View
     {
         Gate::authorize('view', $booking);
 
@@ -101,6 +101,14 @@ class BookingController extends Controller
             ])
             ->whereIn('court_id', $courtIds)
             ->findOrFail($booking->id);
+
+        if (
+            $ownedBooking->status === 'menunggu_pembayaran'
+            && $ownedBooking->expires_at !== null
+            && $ownedBooking->expires_at->isPast()
+        ) {
+            $bookingService->release($ownedBooking, 'kedaluwarsa');
+        }
 
         return view('owner.bookings.show', [
             'booking' => $ownedBooking,

@@ -50,7 +50,7 @@ class BookingController extends Controller
             ->with('status', 'Pemesanan berhasil dibuat. Silakan unggah bukti pembayaran DP sebelum batas waktu berakhir.');
     }
 
-    public function show(Request $request, Booking $booking): View
+    public function show(Request $request, Booking $booking, BookingService $bookingService): View
     {
         Gate::authorize('view', $booking);
 
@@ -61,6 +61,14 @@ class BookingController extends Controller
                 'payments' => fn ($query) => $query->latest(),
             ])
             ->findOrFail($booking->id);
+
+        if (
+            $ownedBooking->status === 'menunggu_pembayaran'
+            && $ownedBooking->expires_at !== null
+            && $ownedBooking->expires_at->isPast()
+        ) {
+            $bookingService->release($ownedBooking, 'kedaluwarsa');
+        }
 
         return view('customer.bookings.show', [
             'booking' => $ownedBooking,
