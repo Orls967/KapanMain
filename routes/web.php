@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\DashboardRedirectController;
+use App\Http\Controllers\Owner\CourtController;
+use App\Http\Controllers\Owner\VenueController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik / pencarian venue
@@ -21,7 +23,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 // Pemilik
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::view('dashboard', 'owner.dashboard')->name('dashboard');
-    Route::view('courts', 'placeholder', ['feature' => 'Lapangan'])->name('courts.index');
+    Route::resource('venues', VenueController::class)->except(['destroy']);
+    Route::resource('venues.courts', CourtController::class)
+        ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+        ->shallow();
     Route::view('bookings', 'placeholder', ['feature' => 'Booking'])->name('bookings.index');
     Route::view('reports', 'placeholder', ['feature' => 'Laporan'])->name('reports.index');
 });

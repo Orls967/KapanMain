@@ -51,8 +51,8 @@
                             {{ __('Dasbor') }}
                         </a>
                         <a
-                            href="{{ route('owner.courts.index') }}"
-                            class="h-14 inline-flex items-center px-3.5 text-sm font-medium transition-colors border-b-[3px] {{ request()->routeIs('owner.courts.*') ? 'border-[var(--color-active-nav)] text-white font-semibold' : 'border-transparent text-white/80 hover:text-white hover:bg-white/10' }}"
+                            href="{{ route('owner.venues.index') }}"
+                            class="h-14 inline-flex items-center px-3.5 text-sm font-medium transition-colors border-b-[3px] {{ request()->routeIs('owner.venues.*', 'owner.courts.*') ? 'border-[var(--color-active-nav)] text-white font-semibold' : 'border-transparent text-white/80 hover:text-white hover:bg-white/10' }}"
                             wire:navigate
                         >
                             {{ __('Lapangan') }}
@@ -189,8 +189,8 @@
                         {{ __('Dasbor') }}
                     </a>
                     <a
-                        href="{{ route('owner.courts.index') }}"
-                        class="block rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('owner.courts.*') ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
+                        href="{{ route('owner.venues.index') }}"
+                        class="block rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('owner.venues.*', 'owner.courts.*') ? 'bg-white/20 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
                         wire:navigate
                     >
                         {{ __('Lapangan') }}
