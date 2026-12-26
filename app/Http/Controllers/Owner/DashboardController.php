@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Court;
+use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -25,12 +26,19 @@ class DashboardController extends Controller
             ->where('status', 'menunggu_verifikasi')
             ->count();
 
-        $monthlyRevenue = (int) Booking::query()
+        $monthlyBookings = Booking::query()
             ->whereIn('court_id', $courtIds)
-            ->whereIn('status', ['terkonfirmasi', 'selesai'])
             ->whereYear('booking_date', now()->year)
-            ->whereMonth('booking_date', now()->month)
+            ->whereMonth('booking_date', now()->month);
+
+        $monthlyBookingValue = (int) (clone $monthlyBookings)
+            ->whereIn('status', Booking::CONFIRMED_STATUSES)
             ->sum('total_price');
+
+        $monthlyDpReceived = (int) Payment::query()
+            ->where('status', 'verified')
+            ->whereIn('booking_id', $monthlyBookings->select('id'))
+            ->sum('amount');
 
         $activeCourtsCount = Court::query()
             ->whereIn('venue_id', $venueIds)
@@ -51,10 +59,10 @@ class DashboardController extends Controller
         return view('owner.dashboard', [
             'todayBookingsCount' => $todayBookingsCount,
             'pendingVerificationCount' => $pendingVerificationCount,
-            'monthlyRevenue' => $monthlyRevenue,
+            'monthlyBookingValue' => $monthlyBookingValue,
+            'monthlyDpReceived' => $monthlyDpReceived,
             'activeCourtsCount' => $activeCourtsCount,
             'recentBookings' => $recentBookings,
         ]);
     }
 }
-

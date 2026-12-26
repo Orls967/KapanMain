@@ -32,7 +32,8 @@ class PaymentPolicy
 
     public function verify(User $user, Payment $payment): bool
     {
-        if (! $user->isRole('owner')) {
+        // Pembayaran Midtrans hanya diverifikasi lewat status dari Midtrans.
+        if (! $user->isRole('owner') || $payment->isMidtrans()) {
             return false;
         }
 
@@ -48,4 +49,3 @@ class PaymentPolicy
         return $this->verify($user, $payment);
     }
 }
-

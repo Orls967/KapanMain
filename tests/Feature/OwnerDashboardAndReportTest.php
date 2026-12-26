@@ -71,7 +71,7 @@ class OwnerDashboardAndReportTest extends TestCase
         $yesterdaySameMonth = now()->subDay()->toDateString();
         $lastMonth = now()->subMonth()->toDateString();
 
-        // Booking 1: Hari ini, terkonfirmasi (masuk booking hari ini + pendapatan bulan ini Rp 300.000)
+        // Booking 1: Hari ini, terkonfirmasi (masuk booking hari ini + nilai booking bulan ini Rp 300.000)
         $bookingConfirmedToday = Booking::create([
             'code' => 'KM-DASHA001',
             'court_id' => $courtA1->id,
@@ -85,7 +85,7 @@ class OwnerDashboardAndReportTest extends TestCase
             'expires_at' => now()->addMinutes(30),
         ]);
 
-        // Booking 2: Hari ini, menunggu_verifikasi (masuk booking hari ini + menunggu verifikasi DP, tidak masuk pendapatan)
+        // Booking 2: Hari ini, menunggu_verifikasi (masuk booking hari ini + menunggu verifikasi DP, tidak masuk nilai booking)
         $bookingPendingVerify = Booking::create([
             'code' => 'KM-DASHA002',
             'court_id' => $courtA2->id,
@@ -99,8 +99,8 @@ class OwnerDashboardAndReportTest extends TestCase
             'expires_at' => now()->addMinutes(30),
         ]);
 
-        // Booking 3: Kemarin di bulan yang sama, selesai (masuk pendapatan bulan ini Rp 200.000)
-        Booking::create([
+        // Booking 3: Kemarin di bulan yang sama, selesai (masuk nilai booking bulan ini Rp 200.000)
+        $bookingDone = Booking::create([
             'code' => 'KM-DASHA003',
             'court_id' => $courtA2->id,
             'customer_id' => $customer->id,
@@ -113,8 +113,8 @@ class OwnerDashboardAndReportTest extends TestCase
             'expires_at' => now()->subDay(),
         ]);
 
-        // Booking 4: Bulan ini tapi dibatalkan (tidak masuk pendapatan)
-        Booking::create([
+        // Booking 4: Bulan ini tapi dibatalkan (tidak masuk nilai booking, tetapi DP Midtrans-nya sudah diterima)
+        $bookingCancelled = Booking::create([
             'code' => 'KM-DASHA004',
             'court_id' => $courtA1->id,
             'customer_id' => $customer->id,
@@ -127,8 +127,8 @@ class OwnerDashboardAndReportTest extends TestCase
             'expires_at' => now()->subDay(),
         ]);
 
-        // Booking 5: Bulan lalu, selesai (tidak masuk pendapatan bulan ini)
-        Booking::create([
+        // Booking 5: Bulan lalu, selesai (tidak masuk angka bulan ini)
+        $bookingLastMonth = Booking::create([
             'code' => 'KM-DASHA005',
             'court_id' => $courtA1->id,
             'customer_id' => $customer->id,
@@ -142,7 +142,7 @@ class OwnerDashboardAndReportTest extends TestCase
         ]);
 
         // Booking milik Pemilik B (tidak boleh ikut terhitung di dasbor Pemilik A)
-        Booking::create([
+        $bookingOtherOwner = Booking::create([
             'code' => 'KM-DASHB999',
             'court_id' => $courtB->id,
             'customer_id' => $customer->id,
@@ -155,14 +155,23 @@ class OwnerDashboardAndReportTest extends TestCase
             'expires_at' => now()->addMinutes(30),
         ]);
 
+        $this->pay($bookingConfirmedToday);
+        $this->pay($bookingPendingVerify, 'pending');
+        $this->pay($bookingDone, 'rejected');
+        $this->pay($bookingDone);
+        $this->pay($bookingCancelled);
+        $this->pay($bookingLastMonth);
+        $this->pay($bookingOtherOwner);
+
         $response = $this->actingAs($ownerA)->get(route('owner.dashboard'));
 
         $response->assertOk()
             ->assertViewHas('todayBookingsCount', 2)
             ->assertViewHas('pendingVerificationCount', 1)
-            ->assertViewHas('monthlyRevenue', 500000)
+            ->assertViewHas('monthlyBookingValue', 500000)
+            ->assertViewHas('monthlyDpReceived', 400000)
             ->assertViewHas('activeCourtsCount', 2)
-            ->assertSee('Rp 500.000')
+            ->assertSeeInOrder(['DP diterima bulan ini', 'Rp 400.000', 'Nilai booking bulan ini', 'Rp 500.000'])
             ->assertSee($bookingConfirmedToday->code)
             ->assertSee($bookingPendingVerify->code)
             ->assertSee('Detail')
@@ -209,7 +218,7 @@ class OwnerDashboardAndReportTest extends TestCase
         ]);
 
         // Tanggal 5 Okt 2026: Terkonfirmasi, 2 jam, Rp 300.000 di courtA1
-        Booking::create([
+        $this->pay(Booking::create([
             'code' => 'KM-REPA0001',
             'court_id' => $courtA1->id,
             'customer_id' => $customer->id,
@@ -220,10 +229,10 @@ class OwnerDashboardAndReportTest extends TestCase
             'dp_amount' => 150000,
             'status' => 'terkonfirmasi',
             'expires_at' => now()->addMinutes(30),
-        ]);
+        ]));
 
         // Tanggal 12 Okt 2026: Selesai, 1 jam, Rp 150.000 di courtA1
-        Booking::create([
+        $this->pay(Booking::create([
             'code' => 'KM-REPA0002',
             'court_id' => $courtA1->id,
             'customer_id' => $customer->id,
@@ -234,10 +243,10 @@ class OwnerDashboardAndReportTest extends TestCase
             'dp_amount' => 75000,
             'status' => 'selesai',
             'expires_at' => now()->addMinutes(30),
-        ]);
+        ]));
 
         // Tanggal 14 Okt 2026: Menunggu verifikasi, 2 jam, Rp 120.000 di courtA2
-        Booking::create([
+        $this->pay(Booking::create([
             'code' => 'KM-REPA0003',
             'court_id' => $courtA2->id,
             'customer_id' => $customer->id,
@@ -248,7 +257,7 @@ class OwnerDashboardAndReportTest extends TestCase
             'dp_amount' => 60000,
             'status' => 'menunggu_verifikasi',
             'expires_at' => now()->addMinutes(30),
-        ]);
+        ]), 'pending');
 
         // Tanggal 25 Okt 2026: Selesai, 2 jam, Rp 120.000 di courtA2
         Booking::create([
@@ -265,7 +274,7 @@ class OwnerDashboardAndReportTest extends TestCase
         ]);
 
         // Booking milik Pemilik B pada tanggal 10 Okt 2026
-        Booking::create([
+        $this->pay(Booking::create([
             'code' => 'KM-REPB9999',
             'court_id' => $courtB->id,
             'customer_id' => $customer->id,
@@ -276,7 +285,7 @@ class OwnerDashboardAndReportTest extends TestCase
             'dp_amount' => 250000,
             'status' => 'terkonfirmasi',
             'expires_at' => now()->addMinutes(30),
-        ]);
+        ]));
 
         $this->actingAs($ownerA);
 
@@ -285,7 +294,8 @@ class OwnerDashboardAndReportTest extends TestCase
         $defaultResponse->assertOk()
             ->assertViewHas('startDate', '2026-10-01')
             ->assertViewHas('endDate', '2026-10-31')
-            ->assertViewHas('totalRevenue', 570000)
+            ->assertViewHas('totalBookingValue', 570000)
+            ->assertViewHas('totalDpReceived', 225000)
             ->assertViewHas('statusCounts', [
                 'menunggu_pembayaran' => 0,
                 'menunggu_verifikasi' => 1,
@@ -294,7 +304,7 @@ class OwnerDashboardAndReportTest extends TestCase
                 'dibatalkan' => 0,
                 'kedaluwarsa' => 0,
             ])
-            ->assertSee('Rp 570.000')
+            ->assertSeeInOrder(['DP diterima', 'Rp 225.000', 'Nilai booking', 'Rp 570.000'])
             ->assertSee('Lapangan Futsal A')
             ->assertSee('Rp 450.000')
             ->assertSee('Lapangan Badminton 1')
@@ -311,7 +321,8 @@ class OwnerDashboardAndReportTest extends TestCase
         $filteredResponse->assertOk()
             ->assertViewHas('startDate', '2026-10-10')
             ->assertViewHas('endDate', '2026-10-20')
-            ->assertViewHas('totalRevenue', 150000)
+            ->assertViewHas('totalBookingValue', 150000)
+            ->assertViewHas('totalDpReceived', 75000)
             ->assertViewHas('statusCounts', [
                 'menunggu_pembayaran' => 0,
                 'menunggu_verifikasi' => 1,
@@ -325,11 +336,13 @@ class OwnerDashboardAndReportTest extends TestCase
         $breakdown = collect($filteredResponse->viewData('courtBreakdown'))->keyBy('court_name');
         $this->assertSame(1, $breakdown['Lapangan Futsal A']['bookings_count']);
         $this->assertSame(1, $breakdown['Lapangan Futsal A']['hours_used']);
-        $this->assertSame(150000, $breakdown['Lapangan Futsal A']['revenue']);
+        $this->assertSame(150000, $breakdown['Lapangan Futsal A']['booking_value']);
+        $this->assertSame(75000, $breakdown['Lapangan Futsal A']['dp_received']);
 
         $this->assertSame(1, $breakdown['Lapangan Badminton 1']['bookings_count']);
         $this->assertSame(0, $breakdown['Lapangan Badminton 1']['hours_used']);
-        $this->assertSame(0, $breakdown['Lapangan Badminton 1']['revenue']);
+        $this->assertSame(0, $breakdown['Lapangan Badminton 1']['booking_value']);
+        $this->assertSame(0, $breakdown['Lapangan Badminton 1']['dp_received']);
     }
 
     public function test_owner_reports_rejects_end_date_before_start_date(): void
@@ -390,7 +403,7 @@ class OwnerDashboardAndReportTest extends TestCase
         ]);
 
         // Di dalam rentang filter (10-20 Okt 2026)
-        Booking::create([
+        $this->pay(Booking::create([
             'code' => 'KM-CSVA0001',
             'court_id' => $courtA->id,
             'customer_id' => $customer->id,
@@ -401,7 +414,7 @@ class OwnerDashboardAndReportTest extends TestCase
             'dp_amount' => 150000,
             'status' => 'terkonfirmasi',
             'expires_at' => now()->addMinutes(30),
-        ]);
+        ]));
 
         Booking::create([
             'code' => 'KM-CSVA0003',
@@ -463,7 +476,7 @@ class OwnerDashboardAndReportTest extends TestCase
 
         $this->assertCount(3, $rows);
         $this->assertSame(
-            ['Kode', 'Tanggal', 'Jam', 'Venue', 'Lapangan', 'Pelanggan', 'Status', 'Total', 'DP'],
+            ['Kode', 'Tanggal', 'Jam', 'Venue', 'Lapangan', 'Pelanggan', 'Status', 'Total', 'DP', 'Nilai booking', 'DP diterima'],
             $rows[0]
         );
         $this->assertSame(
@@ -475,6 +488,8 @@ class OwnerDashboardAndReportTest extends TestCase
                 'Lapangan Futsal A',
                 'Rizky Pratama',
                 'Terkonfirmasi',
+                '300000',
+                '150000',
                 '300000',
                 '150000',
             ],
@@ -491,6 +506,8 @@ class OwnerDashboardAndReportTest extends TestCase
                 'Menunggu pembayaran',
                 '150000',
                 '75000',
+                '0',
+                '0',
             ],
             $rows[2]
         );
@@ -582,5 +599,12 @@ class OwnerDashboardAndReportTest extends TestCase
             ->assertViewHas('customersCount', 3)
             ->assertViewHas('monthlyBookingsCount', 2);
     }
-}
 
+    private function pay(Booking $booking, string $status = 'verified'): void
+    {
+        $booking->payments()
+            ->make(['amount' => $booking->dp_amount, 'method' => 'transfer'])
+            ->forceFill(['status' => $status])
+            ->save();
+    }
+}

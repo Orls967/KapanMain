@@ -15,13 +15,13 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-positive-line dark:bg-positive-light dark:text-positive-text">
                 {{ session('status') }}
             </div>
         @endif
 
         @if ($alertError)
-            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-red-700 dark:bg-red-950/80 dark:text-red-200">
+            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-danger-line dark:bg-danger-light dark:text-danger-text">
                 {{ $alertError }}
             </div>
         @endif
@@ -78,11 +78,11 @@
                                 </td>
                                 <td class="px-4 py-3">
                                     @if ($user->is_active)
-                                        <span class="inline-flex items-center rounded-md border !border-emerald-400 bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-950 dark:!border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+                                        <span class="inline-flex items-center rounded-md border !border-emerald-400 bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-950 dark:!border-positive-line dark:bg-positive-light dark:text-positive-text">
                                             {{ __('Aktif') }}
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center rounded-md border !border-red-400 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-950 dark:!border-red-700 dark:bg-red-950/80 dark:text-red-200">
+                                        <span class="inline-flex items-center rounded-md border !border-red-400 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-950 dark:!border-danger-line dark:bg-danger-light dark:text-danger-text">
                                             {{ __('Nonaktif') }}
                                         </span>
                                     @endif
@@ -120,7 +120,7 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="p-6">
-                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
                                         <p class="text-sm font-medium text-ink">
                                             {{ __('Belum ada data pengguna yang sesuai dengan pencarian.') }}
                                         </p>

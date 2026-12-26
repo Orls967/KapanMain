@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingSlot;
 use App\Models\Court;
+use App\Models\Venue;
+use App\Services\BookingExpiryService;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,8 +77,22 @@ class BookingController extends Controller
             }
         }
 
+        $firstBookableHour = match (true) {
+            $gridDate < now()->toDateString() => 24,
+            $gridDate === now()->toDateString() => now()->hour + 1,
+            default => 0,
+        };
+        $firstFreeHours = $venues->mapWithKeys(fn (Venue $venue): array => [
+            $venue->id => collect(range(0, 23))->first(
+                fn (int $hour): bool => $hour >= max($venue->open_hour, $firstBookableHour)
+                    && $hour < $venue->close_hour
+                    && $venue->courts->contains(fn (Court $court): bool => ! isset($occupiedMap[$court->id][$hour])),
+            ),
+        ]);
+
         return view('owner.bookings.index', [
             'venues' => $venues,
+            'firstFreeHours' => $firstFreeHours,
             'bookings' => $bookings,
             'filterDate' => $filterDate,
             'filterStatus' => $filterStatus,
@@ -86,9 +102,13 @@ class BookingController extends Controller
         ]);
     }
 
-    public function show(Request $request, Booking $booking, BookingService $bookingService): View
+    public function show(Request $request, Booking $booking, BookingExpiryService $expiry): View
     {
         Gate::authorize('view', $booking);
+
+        if ($expiry->isOverdue($booking)) {
+            $expiry->syncAndRelease($booking);
+        }
 
         $venueIds = $request->user()->venues()->pluck('id');
         $courtIds = Court::withTrashed()->whereIn('venue_id', $venueIds)->pluck('id');
@@ -101,14 +121,6 @@ class BookingController extends Controller
             ])
             ->whereIn('court_id', $courtIds)
             ->findOrFail($booking->id);
-
-        if (
-            $ownedBooking->status === 'menunggu_pembayaran'
-            && $ownedBooking->expires_at !== null
-            && $ownedBooking->expires_at->isPast()
-        ) {
-            $bookingService->release($ownedBooking, 'kedaluwarsa');
-        }
 
         return view('owner.bookings.show', [
             'booking' => $ownedBooking,
@@ -197,4 +209,3 @@ class BookingController extends Controller
         }
     }
 }
-

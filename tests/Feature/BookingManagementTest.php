@@ -8,6 +8,7 @@ use App\Models\BookingSlot;
 use App\Models\Court;
 use App\Models\User;
 use App\Models\Venue;
+use App\Services\BookingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -311,5 +312,30 @@ class BookingManagementTest extends TestCase
             'slot_hour' => 15,
             'is_active' => null,
         ]);
+    }
+
+    public function test_booking_lists_show_cards_for_phones_and_a_table_for_desktop(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner']);
+        $customer = User::factory()->create(['role' => 'customer', 'name' => 'Budi Santoso']);
+        $venue = Venue::factory()->create(['owner_id' => $owner->id, 'open_hour' => 8, 'close_hour' => 22]);
+        $court = Court::factory()->create(['venue_id' => $venue->id, 'name' => 'Lapangan Kartu']);
+        $booking = app(BookingService::class)
+            ->create($customer, $court, now()->addDay()->toDateString(), 10, 12);
+
+        foreach (['customer' => $customer, 'owner' => $owner] as $role => $user) {
+            $html = (string) $this->actingAs($user)->get(route("{$role}.bookings.index"))->assertOk()->getContent();
+            [$cards, $table] = explode('<!-- Tabel booking (desktop) -->', explode('data-test="booking-cards"', $html)[1]);
+            $modalName = "cancel-{$role}-booking-{$booking->id}";
+
+            foreach ([$booking->code, 'Lapangan Kartu', '10.00–12.00', 'Menunggu pembayaran', 'Detail', 'Batalkan', $modalName] as $text) {
+                $this->assertStringContainsString($text, $cards);
+                $this->assertStringContainsString($text, $table);
+            }
+
+            // Dialog hanya dirender sekali dan berada di luar bagian yang disembunyikan per ukuran layar.
+            $this->assertSame(1, substr_count($html, 'data-modal="'.$modalName.'"'));
+            $this->assertStringContainsString('data-modal="'.$modalName.'"', explode('</table>', $table)[1]);
+        }
     }
 }

@@ -6,7 +6,7 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-positive-line dark:bg-positive-light dark:text-positive-text">
                 {{ session('status') }}
             </div>
         @endif
@@ -119,7 +119,7 @@
                         @empty
                             <tr>
                                 <td colspan="7" class="p-6">
-                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
                                         <p class="text-sm font-medium text-ink">
                                             {{ __('Belum ada data venue yang sesuai dengan filter.') }}
                                         </p>

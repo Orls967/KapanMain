@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Booking extends Model
 {
+    /** Status yang dihitung sebagai nilai booking dan jam terpakai. */
+    public const CONFIRMED_STATUSES = ['terkonfirmasi', 'selesai'];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -60,5 +63,30 @@ class Booking extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /** Nilai booking: total harga yang dihitung di laporan, hanya untuk booking terkonfirmasi dan selesai. */
+    public function reportedValue(): int
+    {
+        return in_array($this->status, self::CONFIRMED_STATUSES, true) ? $this->total_price : 0;
+    }
+
+    /**
+     * Dana Midtrans yang harus dikembalikan: booking sudah ditutup, atau DP terbayar lebih dari sekali.
+     */
+    public function refundDue(): int
+    {
+        $verified = $this->payments->where('status', 'verified');
+        $paidByMidtrans = (int) $verified->where('method', 'midtrans')->sum('amount');
+
+        if ($paidByMidtrans === 0) {
+            return 0;
+        }
+
+        if (in_array($this->status, ['dibatalkan', 'kedaluwarsa'], true)) {
+            return $paidByMidtrans;
+        }
+
+        return max(0, (int) $verified->sum('amount') - $this->dp_amount);
     }
 }

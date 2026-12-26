@@ -5,11 +5,6 @@
             'badminton' => 'Badminton',
             'mini_soccer' => 'Mini soccer',
         ];
-        $methodLabels = [
-            'transfer' => 'Transfer bank',
-            'ewallet' => 'E-wallet',
-            'cash' => 'Tunai',
-        ];
         $venue = $booking->court?->venue;
         $court = $booking->court;
         $durationHours = max(1, (int) $booking->end_hour - (int) $booking->start_hour);
@@ -17,7 +12,8 @@
         $alertError = session('error') ?? $errors->first('booking');
 
         $isNotExpired = $booking->expires_at === null || now()->lte($booking->expires_at);
-        $canUploadProof = $booking->status === 'menunggu_pembayaran' && $isNotExpired;
+        $canPay = $booking->status === 'menunggu_pembayaran' && $isNotExpired;
+        $isConfirmingPayment = $booking->status === 'menunggu_pembayaran' && ! $isNotExpired;
 
         $remainingSeconds = 0;
         if ($booking->status === 'menunggu_pembayaran' && $booking->expires_at) {
@@ -26,11 +22,12 @@
         $initialMinutes = intdiv($remainingSeconds, 60);
         $initialSecs = $remainingSeconds % 60;
         $payments = $booking->payments ?? collect();
+        $hasPendingMidtrans = $payments->contains(fn ($payment) => $payment->isMidtrans() && $payment->status === 'pending');
     @endphp
 
     <div
         class="flex flex-col gap-6"
-        @if ($booking->status === 'menunggu_pembayaran' && $booking->expires_at)
+        @if ($canPay && $booking->expires_at)
             x-data="{
                 expiresAtMs: {{ $booking->expires_at->timestamp * 1000 }},
                 remaining: {{ $remainingSeconds }},
@@ -120,28 +117,41 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-positive-line dark:bg-positive-light dark:text-positive-text">
                 {{ session('status') }}
             </div>
         @endif
 
         @if ($alertError)
-            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-red-700 dark:bg-red-950/80 dark:text-red-200">
+            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-danger-line dark:bg-danger-light dark:text-danger-text">
                 {{ $alertError }}
+                @if (session('manual_payment'))
+                    <a href="#pembayaran-manual" class="ml-1 font-bold underline">{{ __('Buka Pembayaran manual') }}</a>
+                @endif
+            </div>
+        @endif
+
+        <x-refund-notice :booking="$booking">
+            {{ __('Hubungi venue untuk pengembaliannya.') }}
+        </x-refund-notice>
+
+        @if ($isConfirmingPayment)
+            <div class="rounded-lg border border-line bg-card px-4 py-3 text-sm font-medium text-ink" data-test="payment-confirming">
+                {{ __('Batas waktu pembayaran sudah lewat. Status pembayaran Anda masih dipastikan ke Midtrans.') }}
             </div>
         @endif
 
         <!-- Hitung Mundur Batas Pembayaran DP -->
-        @if ($booking->status === 'menunggu_pembayaran' && $booking->expires_at)
+        @if ($canPay && $booking->expires_at)
             <div
-                class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-[#EF4444] bg-card p-5 shadow-none"
+                class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-alert bg-card p-5 shadow-none"
                 data-test="payment-countdown"
             >
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div class="text-sm font-bold text-ink">{{ __('Batas waktu pembayaran uang muka (DP)') }}</div>
                         <p class="mt-0.5 text-xs text-muted">
-                            {{ __('Unggah bukti pembayaran DP sebesar Rp :dp sebelum pukul :time (:date).', [
+                            {{ __('Bayar DP sebesar Rp :dp sebelum pukul :time (:date).', [
                                 'dp' => number_format($booking->dp_amount, 0, ',', '.'),
                                 'time' => $booking->expires_at->format('H.i'),
                                 'date' => $booking->expires_at->locale('id')->translatedFormat('l, d M Y'),
@@ -152,7 +162,7 @@
                         <span class="text-xs font-medium text-muted">{{ __('Sisa waktu') }}:</span>
                         <span
                             x-text="formattedTime()"
-                            class="inline-flex items-center rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 font-mono text-lg font-bold text-[#DC2626] dark:border-red-700 dark:bg-red-950/80 dark:text-[#EF4444]"
+                            class="inline-flex items-center rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 font-mono text-lg font-bold text-[#DC2626] dark:border-danger-line dark:bg-danger-light dark:text-alert"
                         >
                             {{ sprintf('%02d:%02d', $initialMinutes, $initialSecs) }}
                         </span>
@@ -229,13 +239,13 @@
                     </dl>
                 </div>
 
-                <!-- Riwayat Bukti Pembayaran DP -->
+                <!-- Riwayat Pembayaran DP -->
                 <div class="rounded-xl border border-line bg-card p-6 shadow-none">
-                    <h2 class="text-lg font-bold text-ink">{{ __('Riwayat bukti pembayaran DP') }}</h2>
+                    <h2 class="text-lg font-bold text-ink">{{ __('Riwayat pembayaran DP') }}</h2>
 
                     @if ($payments->isEmpty())
-                        <div class="mt-4 rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-5 text-center">
-                            <p class="text-sm font-medium text-ink">{{ __('Belum ada bukti pembayaran DP yang diunggah.') }}</p>
+                        <div class="mt-4 rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-5 text-center">
+                            <p class="text-sm font-medium text-ink">{{ __('Belum ada pembayaran DP.') }}</p>
                         </div>
                     @else
                         <div class="mt-4 space-y-3">
@@ -247,12 +257,16 @@
                                                 Rp {{ number_format($payment->amount, 0, ',', '.') }}
                                             </span>
                                             <span class="text-xs text-muted">
-                                                &middot; {{ $methodLabels[$payment->method] ?? $payment->method }}
+                                                &middot; {{ $payment->methodLabel() }}
                                             </span>
-                                            <x-payment-status-badge :status="$payment->status" />
+                                            <x-payment-status-badge :status="$payment->status" :method="$payment->method" />
                                         </div>
                                         <div class="mt-1 text-xs text-muted">
-                                            {{ __('Diunggah') }}: {{ $payment->created_at?->locale('id')->translatedFormat('l, d M Y H.i') }}
+                                            @if ($payment->paid_at)
+                                                {{ __('Dibayar') }}: {{ $payment->paid_at->locale('id')->translatedFormat('l, d M Y H.i') }}
+                                            @else
+                                                {{ $payment->isMidtrans() ? __('Dibuat') : __('Diunggah') }}: {{ $payment->created_at?->locale('id')->translatedFormat('l, d M Y H.i') }}
+                                            @endif
                                         </div>
                                     </div>
 
@@ -275,9 +289,9 @@
                 </div>
             </div>
 
-            <!-- Kanan: Rincian Biaya & Form Unggah Bukti DP (F10) -->
+            <!-- Kanan: Rincian Biaya, Pembayaran Midtrans & Pembayaran Manual (F10) -->
             <div class="lg:col-span-5 flex flex-col gap-6">
-                <div class="rounded-xl border border-line border-t-4 !border-t-[#1D4ED8] dark:!border-t-[#3B82F6] bg-card p-6 shadow-none">
+                <div class="rounded-xl border border-line border-t-4 !border-t-[#1D4ED8] dark:!border-t-highlight bg-card p-6 shadow-none">
                     <h2 class="text-lg font-bold text-ink">{{ __('Rincian biaya') }}</h2>
 
                     <dl class="mt-4 space-y-3 border-t border-line pt-4 text-sm">
@@ -295,24 +309,66 @@
 
                         <div class="flex items-center justify-between border-t border-line pt-3">
                             <dt class="font-medium text-muted">{{ __('Uang muka / DP (50%)') }}</dt>
-                            <dd class="text-lg font-bold text-[#16A34A] dark:text-[#22C55E]">
+                            <dd class="text-lg font-bold text-[#16A34A] dark:text-positive">
                                 Rp {{ number_format($booking->dp_amount, 0, ',', '.') }}
                             </dd>
                         </div>
                     </dl>
                 </div>
 
-                @if ($canUploadProof)
+                <!-- Pembayaran DP lewat Midtrans (pilihan utama) -->
+                @if ($canPay || $hasPendingMidtrans)
                     <div
+                        class="rounded-xl border border-line bg-card p-6 shadow-none"
+                        data-test="midtrans-payment"
+                    >
+                        <h2 class="text-lg font-bold text-ink">{{ __('Bayar DP lewat Midtrans') }}</h2>
+                        <p class="mt-1 text-sm text-muted">
+                            @if ($canPay)
+                                {{ __('Pilih metode bayar di halaman Midtrans. Booking langsung terkonfirmasi setelah pembayaran diterima.') }}
+                            @else
+                                {{ __('Ada transaksi Midtrans yang statusnya belum pasti. Tekan tombol di bawah untuk memeriksanya lagi.') }}
+                            @endif
+                        </p>
+
+                        <div class="mt-4 space-y-3">
+                            @if ($canPay)
+                                <form method="POST" action="{{ route('customer.midtrans.store', $booking) }}" x-show="!expired">
+                                    @csrf
+                                    <flux:button type="submit" variant="primary" class="w-full" data-test="midtrans-pay-button">
+                                        {{ __('Bayar DP dengan Midtrans') }}
+                                    </flux:button>
+                                </form>
+                            @endif
+
+                            @if ($hasPendingMidtrans)
+                                <form method="POST" action="{{ route('customer.midtrans.sync', $booking) }}">
+                                    @csrf
+                                    <flux:button type="submit" variant="outline" class="w-full" data-test="midtrans-sync-button">
+                                        {{ __('Cek status pembayaran') }}
+                                    </flux:button>
+                                </form>
+                            @endif
+                        </div>
+
+                        @unless (config('services.midtrans.is_production'))
+                            <p class="mt-3 text-xs text-muted">{{ __('Mode uji coba, tidak memakai uang asli') }}</p>
+                        @endunless
+                    </div>
+                @endif
+
+                @if ($canPay)
+                    <div
+                        id="pembayaran-manual"
                         x-show="!expired"
                         class="rounded-xl border border-line bg-card p-6 shadow-none"
                         data-test="payment-upload-form"
                     >
-                        <h2 class="text-lg font-bold text-ink">{{ __('Unggah bukti pembayaran DP') }}</h2>
+                        <h2 class="text-lg font-bold text-ink">{{ __('Pembayaran manual') }}</h2>
 
                         <div class="mt-3 rounded-lg border border-line bg-page p-3.5 text-xs text-ink">
                             <p class="font-medium">
-                                {{ __('Transfer DP lalu unggah bukti; nomor rekening dapat ditanyakan ke venue') }}
+                                {{ __('Transfer DP lalu unggah bukti pembayaran. Pemilik venue akan memverifikasinya.') }}
                             </p>
                             @if ($venue?->phone)
                                 <p class="mt-1 font-semibold text-brand">
@@ -365,7 +421,7 @@
                                 <flux:error name="proof" />
                             </flux:field>
 
-                            <flux:button type="submit" variant="primary" class="w-full">
+                            <flux:button type="submit" variant="outline" class="w-full">
                                 {{ __('Unggah bukti pembayaran') }}
                             </flux:button>
                         </form>
@@ -374,7 +430,7 @@
                     <div
                         x-show="expired"
                         x-cloak
-                        class="rounded-xl border border-red-300 bg-red-50 p-5 text-sm font-semibold text-red-900 dark:border-red-700 dark:bg-red-950/80 dark:text-red-200"
+                        class="rounded-xl border border-red-300 bg-red-50 p-5 text-sm font-semibold text-red-900 dark:border-danger-line dark:bg-danger-light dark:text-danger-text"
                         data-test="payment-expired-message"
                     >
                         {{ __('Waktu pembayaran habis, booking kedaluwarsa') }}

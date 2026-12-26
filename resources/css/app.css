@@ -18,6 +18,9 @@ html[data-theme="terang"] {
     --color-navbar-bg: #0B2545;
     --color-navbar-hover: #17376A;
     --color-navbar-text: #FFFFFF;
+    --color-navbar-line: rgba(255, 255, 255, 0.15);
+    --color-table-head: var(--color-navbar-bg);
+    --color-row-hover: var(--color-card);
 
     --color-page: #E8EEF6;
     --color-auth-stripe-1: #166534;
@@ -27,22 +30,32 @@ html[data-theme="terang"] {
     --color-card: #FFFFFF;
     --color-line: #CBD5E1;
     --color-input: #F8FAFC;
+    --color-input-line: var(--color-line);
+    --color-menu-hover: var(--color-input);
     --color-ink: #0F172A;
     --color-muted: #475569;
 
     --color-brand: #1D4ED8;
     --color-brand-hover: #1E40AF;
     --color-brand-light: #DBEAFE;
+    --color-brand-text: #1E40AF;
+    --color-brand-line: #1D4ED8;
+    --color-link: var(--color-brand);
+    --color-highlight: var(--color-brand);
+    --color-focus-ring: var(--color-brand-light);
 
     --color-positive: #16A34A;
     --color-positive-hover: #15803D;
     --color-positive-light: #DCFCE7;
     --color-positive-text: #166534;
+    --color-positive-line: var(--color-positive);
 
     --color-danger: #DC2626;
     --color-danger-hover: #B91C1C;
     --color-danger-light: #FEE2E2;
     --color-danger-text: #991B1B;
+    --color-danger-line: var(--color-danger);
+    --color-alert: var(--color-danger);
 
     --color-warn: #CA8A04;
     --color-warn-light: #FEF08A;
@@ -52,6 +65,11 @@ html[data-theme="terang"] {
     --color-neutral-badge-light: #E2E8F0;
     --color-neutral-badge-text: #334155;
 
+    --color-slot-occupied-text: var(--color-neutral-badge-text);
+    --color-slot-past: var(--color-input);
+    --color-slot-past-text: var(--color-muted);
+    --slot-past-opacity: 0.5;
+
     --color-faded-danger: #E11D48;
     --color-faded-danger-light: #FFE4E6;
     --color-faded-danger-text: #9F1239;
@@ -59,7 +77,7 @@ html[data-theme="terang"] {
     --color-active-nav: #DC2626;
 
     --color-accent: var(--color-brand);
-    --color-accent-content: var(--color-brand);
+    --color-accent-content: var(--color-link);
     --color-accent-foreground: #FFFFFF;
 }
 
@@ -69,52 +87,78 @@ html[data-theme="terang"] {
 html[data-theme="gelap"] {
     color-scheme: dark;
 
-    --color-navbar-bg: #1E40AF;
-    --color-navbar-hover: #1D4ED8;
+    --color-navbar-bg: #111827;
+    --color-navbar-hover: #1E2532;
     --color-navbar-text: #FFFFFF;
+    --color-navbar-line: #2B3444;
+    --color-table-head: #1E2532;
+    --color-row-hover: #1C222D;
 
-    --color-page: #0B0F17;
-    --color-auth-stripe-1: #172554;
-    --color-auth-stripe-2: #1E3A8A;
+    --color-page: #0A0D14;
+    --color-auth-stripe-1: #0A0D14;
+    --color-auth-stripe-2: #0A0D14;
     --color-auth-card-accent: #DC2626;
     --color-auth-line-opacity: 0.15;
-    --color-card: #0B0D12;
-    --color-line: #2A2F3A;
-    --color-input: #1A1D24;
+    --color-card: #171B24;
+    --color-line: #2B3444;
+    --color-input: #0F131B;
+    --color-input-line: #3A4558;
+    --color-menu-hover: #232A37;
     --color-ink: #F8FAFC;
-    --color-muted: #94A3B8;
+    --color-muted: #A3AFC2;
 
-    --color-brand: #3B82F6;
-    --color-brand-hover: #2563EB;
-    --color-brand-light: #1E3A8A;
+    --color-brand: #2563EB;
+    --color-brand-hover: #1D4ED8;
+    --color-brand-light: #13233F;
+    --color-brand-text: #93C5FD;
+    --color-brand-line: #28497F;
+    --color-link: #60A5FA;
+    --color-highlight: #3B82F6;
+    --color-focus-ring: transparent;
 
-    --color-positive: #22C55E;
-    --color-positive-hover: #16A34A;
-    --color-positive-light: #052E16;
+    --color-positive: #4ADE80;
+    --color-positive-hover: #22C55E;
+    --color-positive-light: #0F2E1D;
     --color-positive-text: #86EFAC;
+    --color-positive-line: #1F6B3F;
 
-    --color-danger: #EF4444;
-    --color-danger-hover: #DC2626;
-    --color-danger-light: #450A0A;
+    --color-danger: #DC2626;
+    --color-danger-hover: #B91C1C;
+    --color-danger-light: #3A1618;
     --color-danger-text: #FCA5A5;
+    --color-danger-line: #7F2A2E;
+    --color-alert: #F87171;
 
     --color-warn: #FACC15;
     --color-warn-light: #422006;
     --color-warn-text: #FEF08A;
 
-    --color-neutral-badge: #94A3B8;
-    --color-neutral-badge-light: #1E293B;
+    --color-neutral-badge: #3A4558;
+    --color-neutral-badge-light: #232A37;
     --color-neutral-badge-text: #CBD5E1;
+
+    --color-slot-occupied-text: #94A3B8;
+    --color-slot-past: transparent;
+    --color-slot-past-text: #64748B;
+    --slot-past-opacity: 1;
 
     --color-faded-danger: #FB7185;
     --color-faded-danger-light: #4C0519;
     --color-faded-danger-text: #FECDD3;
 
-    --color-active-nav: #FFFFFF;
+    --color-active-nav: #3B82F6;
 
     --color-accent: var(--color-brand);
-    --color-accent-content: var(--color-brand);
+    --color-accent-content: var(--color-link);
     --color-accent-foreground: #FFFFFF;
+
+    /* Skala abu-abu komponen Flux disamakan dengan warna tema Gelap */
+    --color-zinc-300: #CBD5E1;
+    --color-zinc-400: #94A3B8;
+    --color-zinc-500: #64748B;
+    --color-zinc-600: #3A4558;
+    --color-zinc-700: #2B3444;
+    --color-zinc-800: #171B24;
 }
 
 /* ==========================================================================
@@ -126,6 +170,9 @@ html[data-theme="sistem"] {
     --color-navbar-bg: #B91C1C;
     --color-navbar-hover: #991B1B;
     --color-navbar-text: #FFFFFF;
+    --color-navbar-line: rgba(255, 255, 255, 0.15);
+    --color-table-head: var(--color-navbar-bg);
+    --color-row-hover: var(--color-card);
 
     --color-page: #E8EEF6;
     --color-auth-stripe-1: #B91C1C;
@@ -135,22 +182,32 @@ html[data-theme="sistem"] {
     --color-card: #FFFFFF;
     --color-line: #CBD5E1;
     --color-input: #F8FAFC;
+    --color-input-line: var(--color-line);
+    --color-menu-hover: var(--color-input);
     --color-ink: #0F172A;
     --color-muted: #475569;
 
     --color-brand: #DC2626;
     --color-brand-hover: #B91C1C;
     --color-brand-light: #FEE2E2;
+    --color-brand-text: #991B1B;
+    --color-brand-line: #DC2626;
+    --color-link: var(--color-brand);
+    --color-highlight: var(--color-brand);
+    --color-focus-ring: var(--color-brand-light);
 
     --color-positive: #16A34A;
     --color-positive-hover: #15803D;
     --color-positive-light: #DCFCE7;
     --color-positive-text: #166534;
+    --color-positive-line: var(--color-positive);
 
     --color-danger: #991B1B;
     --color-danger-hover: #7F1D1D;
     --color-danger-light: #FEE2E2;
     --color-danger-text: #7F1D1D;
+    --color-danger-line: var(--color-danger);
+    --color-alert: var(--color-danger);
 
     --color-warn: #CA8A04;
     --color-warn-light: #FEF08A;
@@ -160,6 +217,11 @@ html[data-theme="sistem"] {
     --color-neutral-badge-light: #E2E8F0;
     --color-neutral-badge-text: #334155;
 
+    --color-slot-occupied-text: var(--color-neutral-badge-text);
+    --color-slot-past: var(--color-input);
+    --color-slot-past-text: var(--color-muted);
+    --slot-past-opacity: 0.5;
+
     --color-faded-danger: #E11D48;
     --color-faded-danger-light: #FFE4E6;
     --color-faded-danger-text: #9F1239;
@@ -167,7 +229,7 @@ html[data-theme="sistem"] {
     --color-active-nav: #FFFFFF;
 
     --color-accent: var(--color-brand);
-    --color-accent-content: var(--color-brand);
+    --color-accent-content: var(--color-link);
     --color-accent-foreground: #FFFFFF;
 }
 
@@ -177,6 +239,9 @@ html[data-theme="sistem"] {
     --color-navbar-bg: var(--color-navbar-bg);
     --color-navbar-hover: var(--color-navbar-hover);
     --color-navbar-text: var(--color-navbar-text);
+    --color-navbar-line: var(--color-navbar-line);
+    --color-table-head: var(--color-table-head);
+    --color-row-hover: var(--color-row-hover);
 
     --color-navy: var(--color-navbar-bg);
     --color-navy-hover: var(--color-navbar-hover);
@@ -185,11 +250,17 @@ html[data-theme="sistem"] {
     --color-brand: var(--color-brand);
     --color-brand-hover: var(--color-brand-hover);
     --color-brand-light: var(--color-brand-light);
+    --color-brand-text: var(--color-brand-text);
+    --color-brand-line: var(--color-brand-line);
+    --color-link: var(--color-link);
+    --color-highlight: var(--color-highlight);
+    --color-focus-ring: var(--color-focus-ring);
 
     --color-positive: var(--color-positive);
     --color-positive-hover: var(--color-positive-hover);
     --color-positive-light: var(--color-positive-light);
     --color-positive-text: var(--color-positive-text);
+    --color-positive-line: var(--color-positive-line);
 
     --color-field: var(--color-positive);
     --color-field-hover: var(--color-positive-hover);
@@ -200,6 +271,8 @@ html[data-theme="sistem"] {
     --color-danger-hover: var(--color-danger-hover);
     --color-danger-light: var(--color-danger-light);
     --color-danger-text: var(--color-danger-text);
+    --color-danger-line: var(--color-danger-line);
+    --color-alert: var(--color-alert);
 
     --color-warn: var(--color-warn);
     --color-warn-light: var(--color-warn-light);
@@ -208,6 +281,10 @@ html[data-theme="sistem"] {
     --color-neutral-badge: var(--color-neutral-badge);
     --color-neutral-badge-light: var(--color-neutral-badge-light);
     --color-neutral-badge-text: var(--color-neutral-badge-text);
+
+    --color-slot-occupied-text: var(--color-slot-occupied-text);
+    --color-slot-past: var(--color-slot-past);
+    --color-slot-past-text: var(--color-slot-past-text);
 
     --color-faded-danger: var(--color-faded-danger);
     --color-faded-danger-light: var(--color-faded-danger-light);
@@ -220,6 +297,8 @@ html[data-theme="sistem"] {
     --color-card: var(--color-card);
     --color-line: var(--color-line);
     --color-input: var(--color-input);
+    --color-input-line: var(--color-input-line);
+    --color-menu-hover: var(--color-menu-hover);
     --color-ink: var(--color-ink);
     --color-muted: var(--color-muted);
 
@@ -357,11 +436,11 @@ html[data-theme="sistem"] .auth-card [data-flux-button][data-variant="primary"] 
 }
 
 .text-brand {
-    color: var(--color-brand) !important;
+    color: var(--color-link) !important;
 }
 
 .text-danger {
-    color: var(--color-danger) !important;
+    color: var(--color-alert) !important;
 }
 
 .border-line {
@@ -417,15 +496,15 @@ textarea[data-flux-control],
 select[data-flux-control] {
     background-color: var(--color-input) !important;
     color: var(--color-ink) !important;
-    border-color: var(--color-line) !important;
+    border-color: var(--color-input-line) !important;
 }
 
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
-    border-color: var(--color-brand) !important;
+    border-color: var(--color-highlight) !important;
     outline: none !important;
-    box-shadow: 0 0 0 2px var(--color-brand-light) !important;
+    box-shadow: 0 0 0 2px var(--color-focus-ring) !important;
 }
 
 /* Flat buttons: no shadows, no gradients */
@@ -471,28 +550,34 @@ select:focus[data-flux-control] {
 }
 
 [data-flux-error] {
-    color: var(--color-danger) !important;
+    color: var(--color-alert) !important;
 }
 
 /* Bar atas (navbar) */
 header.bg-navbar {
     background-color: var(--color-navbar-bg) !important;
-    border-color: rgba(255, 255, 255, 0.15) !important;
+    border-color: var(--color-navbar-line) !important;
     color: var(--color-navbar-text) !important;
 }
 
-/* Kepala tabel selalu berlatar warna bar atas tema aktif dengan teks putih */
+/* Kepala tabel berteks putih. Latarnya mengikuti bar atas, kecuali di tema Gelap */
 thead.bg-navbar,
 table thead.bg-navbar {
-    background-color: var(--color-navbar-bg) !important;
+    background-color: var(--color-table-head) !important;
     color: #FFFFFF !important;
 }
 
 thead.bg-navbar th,
 table thead.bg-navbar th {
-    background-color: var(--color-navbar-bg) !important;
+    background-color: var(--color-table-head) !important;
     color: #FFFFFF !important;
     border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Baris tabel saat disorot (di tema Terang dan Sistem warnanya sama dengan kartu) */
+tbody.bg-card > tr:hover,
+tbody.bg-card > tr:hover > td.schedule-sticky {
+    background-color: var(--color-row-hover);
 }
 
 [data-flux-menu] {
@@ -506,7 +591,7 @@ table thead.bg-navbar th {
 }
 
 [data-flux-menu] [data-flux-menu-item]:hover {
-    background-color: var(--color-input) !important;
+    background-color: var(--color-menu-hover) !important;
     color: var(--color-ink) !important;
 }
 
@@ -518,15 +603,34 @@ dialog[data-flux-modal] {
     color: var(--color-ink) !important;
 }
 
+/* Kolom nama lapangan tetap terlihat saat grid jadwal digeser */
+.schedule-sticky {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+
+td.schedule-sticky {
+    background-color: var(--color-card);
+}
+
+td.schedule-sticky::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 1px;
+    background-color: var(--color-line);
+}
+
 /* Sel grid jadwal lapangan */
 .slot-cell-available {
     background-color: var(--color-positive-light) !important;
     color: var(--color-positive-text) !important;
-    border-color: var(--color-positive) !important;
+    border-color: var(--color-positive-line) !important;
 }
 
 .slot-cell-available:hover {
-    background-color: var(--color-positive) !important;
+    background-color: var(--color-positive-line) !important;
     color: #FFFFFF !important;
 }
 
@@ -538,13 +642,47 @@ dialog[data-flux-modal] {
 
 .slot-cell-occupied {
     background-color: var(--color-neutral-badge-light) !important;
-    color: var(--color-neutral-badge-text) !important;
+    color: var(--color-slot-occupied-text) !important;
     border-color: var(--color-neutral-badge) !important;
 }
 
 .slot-cell-past {
-    background-color: var(--color-input) !important;
-    color: var(--color-muted) !important;
+    background-color: var(--color-slot-past) !important;
+    color: var(--color-slot-past-text) !important;
     border-color: var(--color-line) !important;
-    opacity: 0.5;
+    opacity: var(--slot-past-opacity);
+}
+
+/* Komponen Flux di tema Gelap */
+html[data-theme="gelap"] [data-flux-button][class*="dark:bg-red-600"] {
+    background-color: var(--color-danger) !important;
+}
+
+html[data-theme="gelap"] [data-flux-button][class*="dark:bg-red-600"]:hover {
+    background-color: var(--color-danger-hover) !important;
+}
+
+html[data-theme="gelap"] [data-flux-toast-dialog] > div {
+    background-color: var(--color-card);
+    border-color: var(--color-line);
+}
+
+html[data-theme="gelap"] select[data-flux-control] option {
+    background-color: var(--color-card);
+    color: var(--color-ink);
+}
+
+html[data-theme="gelap"] ui-checkbox:not([data-checked]) [data-flux-checkbox-indicator] {
+    background-color: var(--color-input);
+    border-color: var(--color-input-line);
+}
+
+@layer utilities {
+    :where(html[data-theme="gelap"] [data-flux-heading]) {
+        color: var(--color-ink);
+    }
+
+    :where(html[data-theme="gelap"] [data-flux-text], html[data-theme="gelap"] [data-flux-subheading]) {
+        color: var(--color-muted);
+    }
 }

@@ -343,7 +343,13 @@ ADMIN_EMAIL=admin@kapanmain.test
 ADMIN_PASSWORD=ISI_PASSWORD_ADMIN
 DEMO_PASSWORD=ISI_PASSWORD_DEMO
 PAYMENT_WINDOW_MINUTES=30
+
+MIDTRANS_SERVER_KEY=
+MIDTRANS_SIGNATURE_KEY=
+MIDTRANS_IS_PRODUCTION=false
 ```
+
+   Tiga variabel Midtrans boleh dikosongkan dulu; cara mengisinya ada di Tahap (l). Selama kosong, pelanggan membayar DP lewat unggah bukti manual.
 
 4. Pasang dependensi PHP dan JavaScript, bangun aset frontend, bangkitkan `APP_KEY`, serta jalankan migrasi beserta *seeder* awal (`AdminSeeder` dan `DemoSeeder`):
 
@@ -461,7 +467,7 @@ Pastikan `upload_max_filesize => 10M`, `post_max_size => 12M`, dan `curl` mengem
 
 ## Tahap (j): Penjadwal Tugas Otomatis (Laravel Scheduler)
 
-KapanMain menjalankan tugas terjadwal `expire-bookings` setiap menit (`routes/console.php`) untuk mengubah booking `menunggu_pembayaran` yang telah melewati `expires_at` menjadi `kedaluwarsa` dan melepas slot jadwalnya melalui `BookingService::release()`.
+KapanMain menjalankan tugas terjadwal `expire-bookings` setiap menit (`routes/console.php`) untuk mengubah booking `menunggu_pembayaran` yang telah melewati `expires_at`, serta booking `menunggu_verifikasi` yang jam bermainnya sudah selesai, menjadi `kedaluwarsa` dan melepas slot jadwalnya melalui `BookingService::release()`. Sebelum melepas, tugas ini memeriksa transaksi Midtrans yang tertunda, sehingga server perlu dapat mengakses `api.sandbox.midtrans.com`.
 
 Tambahkan entri cron untuk pengguna `www-data`:
 
@@ -582,6 +588,25 @@ kapanmain-url
 ```
 
 Pastikan status layanan `active` dan perintah `kapanmain-url` menampilkan URL `https://nama-acak.trycloudflare.com`.
+
+### Mengaktifkan Pembayaran Midtrans (Sandbox)
+
+1. Masuk ke dashboard Midtrans, pilih lingkungan **Sandbox**, lalu buka **Settings > Access Keys**.
+2. Salin **Server Key** dan **Signature Secret Key** ke `/var/www/kapanmain/.env`:
+
+```ini
+MIDTRANS_SERVER_KEY=ISI_SERVER_KEY_SANDBOX
+MIDTRANS_SIGNATURE_KEY=ISI_SIGNATURE_SECRET_KEY_SANDBOX
+MIDTRANS_IS_PRODUCTION=false
+```
+
+3. Muat ulang tembolok konfigurasi bila aplikasi berjalan dalam mode produksi:
+
+```bash
+cd /var/www/kapanmain && php artisan config:cache
+```
+
+> Alamat notifikasi tidak perlu diisi di dashboard Midtrans. Aplikasi mengirim alamat host HTTPS yang sedang dipakai pada setiap transaksi, sehingga tetap benar walaupun URL Quick Tunnel berganti. Bila aplikasi dibuka lewat `http://192.168.56.10`, Midtrans tidak dapat mengirim notifikasi; status tetap diperbarui saat halaman detail booking dibuka, lewat tombol **Cek status pembayaran**, atau oleh *scheduler*.
 
 ---
 
@@ -753,7 +778,17 @@ VBoxManage snapshot "kapanmain-srv" list
      php artisan config:cache
      ```
 
-### 7. VM Berhenti Merespons karena MacBook (Host) Masuk Mode Sleep
+### 7. Pembayaran Midtrans Gagal Dimulai atau Statusnya Tidak Berubah
+- **Penyebab**: Server Key atau Signature Secret Key kosong, salah, atau berasal dari lingkungan yang berbeda (Sandbox dan Production memiliki kunci sendiri), atau VM tidak dapat mengakses Midtrans.
+- **Solusi**:
+  1. Periksa catatan aplikasi. Kode `401` berarti Server Key salah:
+     ```bash
+     grep -i midtrans /var/www/kapanmain/storage/logs/laravel.log | tail
+     ```
+  2. Bila pembayaran berhasil tetapi notifikasi dibalas `403`, periksa `MIDTRANS_SIGNATURE_KEY`. Nilainya adalah **Signature Secret Key**, bukan Server Key.
+  3. Setelah memperbaiki `.env`, jalankan `php artisan config:cache` bila memakai mode produksi, lalu klik **Cek status pembayaran** di detail booking.
+
+### 8. VM Berhenti Merespons karena MacBook (Host) Masuk Mode Sleep
 - **Penyebab**: Ketika MacBook masuk ke mode tidur (*sleep*) atau layar ditutup (*clamshell*), proses VirtualBox dihentikan sementara oleh macOS sehingga VM dan koneksi `cloudflared` ikut terputus.
 - **Solusi**: Selama server VM digunakan untuk pengujian atau demonstrasi publik, jalankan perintah `caffeinate` di terminal MacBook (host) dan **jangan menutup layar MacBook**:
   ```bash

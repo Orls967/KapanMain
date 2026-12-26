@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Models\Court;
 use App\Models\User;
+use App\Models\Venue;
+use App\Services\BookingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -85,5 +88,41 @@ class ProfileUpdateTest extends TestCase
         $response->assertHasErrors(['password']);
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_customer_with_booking_history_cannot_delete_their_account(): void
+    {
+        $user = User::factory()->create(['role' => 'customer']);
+        $booking = app(BookingService::class)
+            ->create($user, Court::factory()->create(), now()->addDay()->toDateString(), 10, 11);
+        app(BookingService::class)->release($booking, 'dibatalkan');
+
+        $this->assertAccountDeletionIsRefused($user);
+
+        $this->assertModelExists($booking);
+    }
+
+    public function test_owner_with_venue_cannot_delete_their_account(): void
+    {
+        $venue = Venue::factory()->pending()->create();
+
+        $this->assertAccountDeletionIsRefused($venue->owner);
+
+        $this->assertModelExists($venue);
+    }
+
+    private function assertAccountDeletionIsRefused(User $user): void
+    {
+        $this->actingAs($user);
+
+        Livewire::test('pages::settings.delete-user-modal')
+            ->set('password', 'password')
+            ->call('deleteUser')
+            ->assertHasErrors('account')
+            ->assertNoRedirect()
+            ->assertSee('Akun tidak dapat dihapus');
+
+        $this->assertModelExists($user);
+        $this->assertAuthenticatedAs($user);
     }
 }

@@ -13,6 +13,7 @@
             'badminton' => 'Badminton',
             'mini_soccer' => 'Mini soccer',
         ];
+        $cancellableStatuses = ['menunggu_pembayaran', 'menunggu_verifikasi', 'terkonfirmasi'];
         $gridDay = \Illuminate\Support\Carbon::parse($gridDate)->startOfDay();
         $today = now()->startOfDay();
     @endphp
@@ -27,13 +28,13 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-positive-line dark:bg-positive-light dark:text-positive-text">
                 {{ session('status') }}
             </div>
         @endif
 
         @if (session('error'))
-            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-red-700 dark:bg-red-950/80 dark:text-red-200">
+            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-danger-line dark:bg-danger-light dark:text-danger-text">
                 {{ session('error') }}
             </div>
         @endif
@@ -86,14 +87,74 @@
             </form>
         </div>
 
-        <!-- Tabel Booking Venue Milik Pemilik -->
-        <div class="rounded-xl border border-line bg-card p-6 shadow-none">
+        <!-- Daftar Booking Venue Milik Pemilik -->
+        <div class="rounded-xl border border-line bg-card p-4 shadow-none md:p-6">
             <div class="mb-4 flex items-center justify-between">
                 <h2 class="text-lg font-bold text-ink">{{ __('Daftar booking venue Anda') }}</h2>
                 <span class="text-xs font-medium text-muted">{{ $bookings->count() }} {{ __('booking') }}</span>
             </div>
 
-            <div class="overflow-x-auto rounded-lg border border-line">
+            <!-- Kartu booking (HP) -->
+            <div class="space-y-3 md:hidden" data-test="booking-cards">
+                @forelse ($bookings as $booking)
+                    <article class="rounded-lg border border-line bg-page p-4 text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <a
+                                href="{{ route('owner.bookings.show', $booking) }}"
+                                class="font-semibold text-brand hover:underline"
+                                wire:navigate
+                            >
+                                {{ $booking->code }}
+                            </a>
+                            <x-booking-status-badge :status="$booking->status" />
+                        </div>
+
+                        <div class="mt-3 font-semibold text-ink">{{ $booking->court?->name ?? '-' }}</div>
+                        <div class="text-xs text-muted">{{ $booking->court?->venue?->name ?? '-' }}</div>
+
+                        <div class="mt-2 text-ink">
+                            {{ $booking->booking_date?->locale('id')->translatedFormat('l, d M Y') }},
+                            {{ sprintf('%02d.00–%02d.00', $booking->start_hour, $booking->end_hour) }}
+                        </div>
+                        <div class="text-xs text-muted">
+                            Rp {{ number_format($booking->total_price, 0, ',', '.') }} (DP: Rp {{ number_format($booking->dp_amount, 0, ',', '.') }})
+                        </div>
+
+                        <div class="mt-2 text-xs text-muted">
+                            {{ $booking->customer?->name ?? '-' }}@if ($booking->customer?->phone), {{ $booking->customer->phone }}@endif
+                        </div>
+
+                        <div class="mt-4 flex gap-2">
+                            <flux:button
+                                variant="outline"
+                                size="sm"
+                                class="flex-1"
+                                :href="route('owner.bookings.show', $booking)"
+                                wire:navigate
+                            >
+                                {{ __('Detail') }}
+                            </flux:button>
+
+                            @if (in_array($booking->status, $cancellableStatuses, true))
+                                <flux:modal.trigger name="cancel-owner-booking-{{ $booking->id }}">
+                                    <flux:button variant="danger" size="sm" class="flex-1">
+                                        {{ __('Batalkan') }}
+                                    </flux:button>
+                                </flux:modal.trigger>
+                            @endif
+                        </div>
+                    </article>
+                @empty
+                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
+                        <p class="text-sm font-medium text-ink">
+                            {{ __('Belum ada data booking yang sesuai dengan filter.') }}
+                        </p>
+                    </div>
+                @endforelse
+            </div>
+
+            <!-- Tabel booking (desktop) -->
+            <div class="hidden overflow-x-auto rounded-lg border border-line md:block">
                 <table class="w-full text-left text-sm text-ink">
                     <thead class="bg-navbar text-white">
                         <tr>
@@ -108,9 +169,6 @@
                     </thead>
                     <tbody class="divide-y divide-line bg-card">
                         @forelse ($bookings as $booking)
-                            @php
-                                $canOwnerCancel = in_array($booking->status, ['menunggu_pembayaran', 'menunggu_verifikasi', 'terkonfirmasi'], true);
-                            @endphp
                             <tr>
                                 <td class="px-4 py-3 font-semibold text-ink">
                                     <a
@@ -157,39 +215,12 @@
                                             {{ __('Detail') }}
                                         </flux:button>
 
-                                        @if ($canOwnerCancel)
+                                        @if (in_array($booking->status, $cancellableStatuses, true))
                                             <flux:modal.trigger name="cancel-owner-booking-{{ $booking->id }}">
                                                 <flux:button variant="danger" size="sm">
                                                     {{ __('Batalkan') }}
                                                 </flux:button>
                                             </flux:modal.trigger>
-
-                                            <flux:modal name="cancel-owner-booking-{{ $booking->id }}" class="max-w-md text-left">
-                                                <div class="space-y-4">
-                                                    <div>
-                                                        <h3 class="text-lg font-bold text-ink">{{ __('Konfirmasi pembatalan booking') }}</h3>
-                                                        <p class="mt-2 text-sm text-muted">
-                                                            {{ __('Apakah Anda yakin ingin membatalkan booking :code? Slot jadwal lapangan akan dilepas kembali.', ['code' => $booking->code]) }}
-                                                        </p>
-                                                    </div>
-
-                                                    <div class="flex items-center justify-end gap-2">
-                                                        <flux:modal.close>
-                                                            <flux:button variant="outline" size="sm">
-                                                                {{ __('Kembali') }}
-                                                            </flux:button>
-                                                        </flux:modal.close>
-
-                                                        <form method="POST" action="{{ route('owner.bookings.cancel', $booking) }}">
-                                                            @csrf
-                                                            @method('PATCH')
-                                                            <flux:button type="submit" variant="danger" size="sm">
-                                                                {{ __('Ya, batalkan') }}
-                                                            </flux:button>
-                                                        </form>
-                                                    </div>
-                                                </div>
-                                            </flux:modal>
                                         @endif
                                     </div>
                                 </td>
@@ -197,7 +228,7 @@
                         @empty
                             <tr>
                                 <td colspan="7" class="p-6">
-                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
                                         <p class="text-sm font-medium text-ink">
                                             {{ __('Belum ada data booking yang sesuai dengan filter.') }}
                                         </p>
@@ -208,6 +239,37 @@
                     </tbody>
                 </table>
             </div>
+
+            @foreach ($bookings as $booking)
+                @if (in_array($booking->status, $cancellableStatuses, true))
+                    <flux:modal name="cancel-owner-booking-{{ $booking->id }}" class="max-w-md text-left">
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-ink">{{ __('Konfirmasi pembatalan booking') }}</h3>
+                                <p class="mt-2 text-sm text-muted">
+                                    {{ __('Apakah Anda yakin ingin membatalkan booking :code? Slot jadwal lapangan akan dilepas kembali.', ['code' => $booking->code]) }}
+                                </p>
+                            </div>
+
+                            <div class="flex items-center justify-end gap-2">
+                                <flux:modal.close>
+                                    <flux:button variant="outline" size="sm">
+                                        {{ __('Kembali') }}
+                                    </flux:button>
+                                </flux:modal.close>
+
+                                <form method="POST" action="{{ route('owner.bookings.cancel', $booking) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <flux:button type="submit" variant="danger" size="sm">
+                                        {{ __('Ya, batalkan') }}
+                                    </flux:button>
+                                </form>
+                            </div>
+                        </div>
+                    </flux:modal>
+                @endif
+            @endforeach
         </div>
 
         <!-- Grid Jadwal Venue Milik Pemilik per Tanggal (Hanya Baca) -->
@@ -254,19 +316,19 @@
                     </div>
 
                     @if ($venue->courts->isEmpty())
-                        <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-4 text-center">
+                        <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-4 text-center">
                             <p class="text-xs font-medium text-ink">{{ __('Belum ada lapangan aktif pada venue ini.') }}</p>
                         </div>
                     @else
-                        <div class="overflow-x-auto rounded-lg border border-line">
+                        <x-schedule-scroll :first-free-hour="$firstFreeHours[$venue->id] ?? null">
                             <table class="w-full border-collapse text-left text-sm text-ink">
                                 <thead class="bg-navbar text-white">
                                     <tr>
-                                        <th class="min-w-[170px] px-4 py-2.5 text-xs font-semibold text-white">
+                                        <th class="schedule-sticky min-w-[124px] px-3 py-2.5 text-xs font-semibold text-white sm:min-w-[170px] sm:px-4">
                                             {{ __('Lapangan') }}
                                         </th>
                                         @foreach ($hours as $hour)
-                                            <th class="min-w-[68px] px-2 py-2.5 text-center text-xs font-semibold text-white">
+                                            <th data-hour-column="{{ $hour }}" class="min-w-[68px] px-2 py-2.5 text-center text-xs font-semibold text-white">
                                                 {{ sprintf('%02d.00', $hour) }}
                                             </th>
                                         @endforeach
@@ -275,7 +337,7 @@
                                 <tbody class="divide-y divide-line bg-card">
                                     @foreach ($venue->courts as $court)
                                         <tr>
-                                            <td class="px-4 py-2.5 align-middle">
+                                            <td class="schedule-sticky px-3 py-2.5 align-middle sm:px-4">
                                                 <div class="font-semibold text-ink">{{ $court->name }}</div>
                                                 <div class="text-xs text-muted">
                                                     {{ $sportLabels[$court->sport_type] ?? $court->sport_type }}
@@ -311,11 +373,11 @@
                                     @endforeach
                                 </tbody>
                             </table>
-                        </div>
+                        </x-schedule-scroll>
                     @endif
                 </div>
             @empty
-                <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+                <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
                     <p class="mb-3 text-sm font-medium text-ink">
                         {{ __('Anda belum memiliki venue untuk menampilkan grid jadwal.') }}
                     </p>

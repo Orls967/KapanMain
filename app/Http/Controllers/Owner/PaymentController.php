@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\Court;
 use App\Models\Payment;
 use Illuminate\Http\RedirectResponse;
@@ -92,10 +93,14 @@ class PaymentController extends Controller
                 'verified_at' => now(),
             ])->save();
 
-            $booking->forceFill([
-                'status' => 'menunggu_pembayaran',
-                'expires_at' => now()->addMinutes($windowMinutes),
-            ])->save();
+            // Booking yang sudah dibayar lewat Midtrans pada saat bersamaan tidak boleh dibuka lagi.
+            Booking::query()
+                ->whereKey($booking->id)
+                ->where('status', 'menunggu_verifikasi')
+                ->update([
+                    'status' => 'menunggu_pembayaran',
+                    'expires_at' => now()->addMinutes($windowMinutes),
+                ]);
         });
 
         return redirect()
@@ -114,4 +119,3 @@ class PaymentController extends Controller
             ->findOrFail($payment->id);
     }
 }
-

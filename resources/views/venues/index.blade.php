@@ -82,7 +82,7 @@
                     $minPrice = $venue->courts->min('price_per_hour');
                 @endphp
 
-                <div class="flex flex-col justify-between rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+                <div class="flex flex-col justify-between rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
                     <div>
                         <div class="flex items-center justify-between gap-2 text-xs font-medium text-muted">
                             <span class="inline-flex items-center rounded-md border border-line px-2 py-0.5 text-xs font-semibold text-ink">
@@ -108,7 +108,7 @@
                             <div class="text-xs font-medium text-muted mb-1.5">{{ __('Jenis lapangan tersedia') }}</div>
                             <div class="flex flex-wrap gap-1.5">
                                 @forelse ($sportTypes as $type)
-                                    <span class="inline-flex items-center rounded-md border !border-emerald-400 bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-950 dark:!border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+                                    <span class="inline-flex items-center rounded-md border !border-emerald-400 bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-950 dark:!border-positive-line dark:bg-positive-light dark:text-positive-text">
                                         {{ $sportLabels[$type] ?? $type }}
                                     </span>
                                 @empty
@@ -122,7 +122,7 @@
                         <div>
                             <div class="text-xs text-muted">{{ __('Harga mulai dari') }}</div>
                             @if ($minPrice !== null)
-                                <div class="text-base font-bold text-[#16A34A] dark:text-[#22C55E]">
+                                <div class="text-base font-bold text-[#16A34A] dark:text-positive">
                                     Rp {{ number_format($minPrice, 0, ',', '.') }}
                                     <span class="text-xs font-normal text-muted">/ {{ __('jam') }}</span>
                                 </div>
@@ -143,7 +143,7 @@
                 </div>
             @empty
                 <div class="col-span-full rounded-xl border border-line bg-card p-6 shadow-none">
-                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-8 text-center">
+                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-8 text-center">
                         <p class="text-sm font-medium text-ink">
                             {{ __('Belum ada venue olahraga aktif yang sesuai dengan pencarian Anda.') }}
                         </p>

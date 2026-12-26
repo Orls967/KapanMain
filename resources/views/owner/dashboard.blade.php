@@ -11,12 +11,6 @@
             ->where('status', 'menunggu_verifikasi')
             ->count();
 
-        $monthlyRevenue ??= (int) \App\Models\Booking::whereIn('court_id', $ownerCourtIds)
-            ->whereIn('status', ['terkonfirmasi', 'selesai'])
-            ->whereYear('booking_date', now()->year)
-            ->whereMonth('booking_date', now()->month)
-            ->sum('total_price');
-
         $activeCourtsCount ??= \App\Models\Court::whereIn('venue_id', $ownerVenueIds)
             ->where('is_active', true)
             ->count();
@@ -37,32 +31,40 @@
             <p class="mt-1 text-sm text-muted">{{ __('Ringkasan operasional dan pemesanan lapangan Anda.') }}</p>
         </div>
 
-        <!-- 4 Kartu Angka Beraksen -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- 5 Kartu Angka Beraksen -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
             <!-- Booking hari ini: Biru (jumlah umum) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="lg:col-span-2 rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Booking hari ini') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $todayBookingsCount }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight">{{ $todayBookingsCount }}</div>
             </div>
 
             <!-- Menunggu verifikasi DP: Merah (butuh tindakan) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-[#EF4444] bg-card p-5 shadow-none">
+            <div class="lg:col-span-2 rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-alert bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Menunggu verifikasi DP') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-[#EF4444]">{{ $pendingVerificationCount }}</div>
-            </div>
-
-            <!-- Pendapatan bulan ini: Hijau (pendapatan) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-[#22C55E] bg-card p-5 shadow-none">
-                <div class="text-sm font-medium text-muted">{{ __('Pendapatan bulan ini') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-[#22C55E]">
-                    Rp {{ number_format($monthlyRevenue, 0, ',', '.') }}
-                </div>
+                <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-alert">{{ $pendingVerificationCount }}</div>
             </div>
 
             <!-- Lapangan aktif: Biru (jumlah umum) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="sm:col-span-2 rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Lapangan aktif') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $activeCourtsCount }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight">{{ $activeCourtsCount }}</div>
+            </div>
+
+            <!-- DP diterima: Hijau (uang masuk) -->
+            <div class="lg:col-span-3 rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-positive bg-card p-5 shadow-none">
+                <div class="text-sm font-medium text-muted">{{ __('DP diterima bulan ini') }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-positive" data-test="dashboard-dp-received">
+                    Rp {{ number_format($monthlyDpReceived, 0, ',', '.') }}
+                </div>
+            </div>
+
+            <!-- Nilai booking (terkonfirmasi + selesai): Biru -->
+            <div class="lg:col-span-3 rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
+                <div class="text-sm font-medium text-muted">{{ __('Nilai booking bulan ini') }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight" data-test="dashboard-booking-value">
+                    Rp {{ number_format($monthlyBookingValue, 0, ',', '.') }}
+                </div>
             </div>
         </div>
 
@@ -148,7 +150,7 @@
                             <tr>
                                 <td colspan="5" class="p-6">
                                     <!-- Keadaan kosong: Kotak garis putus-putus hijau -->
-                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
                                         <p class="text-sm text-ink font-medium">{{ __('Belum ada data booking terbaru.') }}</p>
                                     </div>
                                 </td>

@@ -1,26 +1,31 @@
 @props([
     'status',
+    'method' => null,
 ])
 
 @php
     $map = [
         'pending' => [
-            'label' => 'Menunggu verifikasi',
+            'label' => $method === 'midtrans' ? 'Menunggu pembayaran' : 'Menunggu verifikasi',
             'class' => 'bg-amber-100 text-amber-950 !border-amber-400 dark:bg-amber-950/80 dark:text-amber-200 dark:!border-amber-700',
         ],
         'verified' => [
             'label' => 'Terverifikasi',
-            'class' => 'bg-emerald-100 text-emerald-950 !border-emerald-400 dark:bg-emerald-950/80 dark:text-emerald-200 dark:!border-emerald-700',
+            'class' => 'bg-emerald-100 text-emerald-950 !border-emerald-400 dark:bg-positive-light dark:text-positive-text dark:!border-positive-line',
         ],
         'rejected' => [
             'label' => 'Ditolak',
-            'class' => 'bg-red-100 text-red-950 !border-red-400 dark:bg-red-950/80 dark:text-red-200 dark:!border-red-700',
+            'class' => 'bg-red-100 text-red-950 !border-red-400 dark:bg-danger-light dark:text-danger-text dark:!border-danger-line',
+        ],
+        'expired' => [
+            'label' => 'Kedaluwarsa',
+            'class' => 'bg-rose-100 text-rose-900 !border-rose-400 dark:bg-danger-light dark:text-danger-text dark:!border-danger-line',
         ],
     ];
 
     $info = $map[$status] ?? [
         'label' => str($status)->headline()->toString(),
-        'class' => 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600',
+        'class' => 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-neutral-badge-light dark:text-neutral-badge-text dark:border-neutral-badge',
     ];
 @endphp
 

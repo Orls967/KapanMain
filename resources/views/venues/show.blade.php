@@ -1,7 +1,7 @@
 <x-layouts::app :title="$venue->name . ' - ' . __('Jadwal Lapangan')">
     <div class="flex flex-col gap-6">
         <!-- Header Detail Venue -->
-        <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 sm:p-6 shadow-none">
+        <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 sm:p-6 shadow-none">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <a

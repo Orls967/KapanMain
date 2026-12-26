@@ -1,6 +1,6 @@
 # Panduan Pengujian KapanMain
 
-Dokumen ini menjelaskan prosedur pelaksanaan pengujian otomatis menggunakan PHPUnit (`php artisan test`), daftar lengkap berkas pengujian di dalam direktori `tests/`, matriks skenario pengujian manual **`T01`–`T14`**, prosedur simulasi kedaluwarsa otomatis 1 menit (`T14`), serta prosedur uji pemulihan (*restore*) cadangan basis data.
+Dokumen ini menjelaskan prosedur pelaksanaan pengujian otomatis menggunakan PHPUnit (`php artisan test`), daftar lengkap berkas pengujian di dalam direktori `tests/`, matriks skenario pengujian manual **`T01`–`T18`**, prosedur simulasi kedaluwarsa otomatis 1 menit (`T14`), serta prosedur uji pemulihan (*restore*) cadangan basis data.
 
 ---
 
@@ -55,7 +55,7 @@ sudo -u www-data php artisan view:cache
 
 ## 2. Daftar Berkas Pengujian di Folder `tests/`
 
-Folder `tests/` memuat **20 berkas** (1 kelas dasar `TestCase.php`, 1 berkas pengujian di `tests/Unit/`, dan 18 berkas pengujian di `tests/Feature/` dengan total **66 metode uji**):
+Folder `tests/` memuat **25 berkas** (1 kelas dasar `TestCase.php`, 1 berkas pengujian di `tests/Unit/`, dan 23 berkas pengujian di `tests/Feature/` dengan total **123 metode uji** atau **127 kasus**, karena satu metode menguji lima halaman error):
 
 | No | Berkas Pengujian | Jumlah Metode | Cakupan yang Diuji |
 |---|---|---:|---|
@@ -69,22 +69,27 @@ Folder `tests/` memuat **20 berkas** (1 kelas dasar `TestCase.php`, 1 berkas pen
 | 8 | `tests/Feature/Auth/PasswordConfirmationTest.php` | 1 | Menguji pemuatan halaman konfirmasi password (`/user/confirm-password`). |
 | 9 | `tests/Feature/Auth/PasswordResetTest.php` | 4 | Menguji halaman lupa password (`/forgot-password`), pengiriman notifikasi reset password, halaman formulir reset password, dan penyimpanan password baru dengan token sah. |
 | 10 | `tests/Feature/Auth/TwoFactorChallengeTest.php` | 2 | Menguji pengalihan tamu ke halaman login dan pemuatan halaman tantangan autentikasi dua faktor (`/two-factor-challenge`). |
-| 11 | `tests/Feature/Settings/ProfileUpdateTest.php` | 5 | Menguji halaman pengaturan profil (`/settings/profile`), pembaruan nama dan email, penghapusan akun dengan password konfirmasi yang benar, serta penolakan hapus akun jika password salah. |
-| 12 | `tests/Feature/Settings/SecurityTest.php` | 6 | Menguji halaman keamanan (`/settings/security`) berbahasa Indonesia (termasuk bagian *Perbarui password*, *Autentikasi dua faktor*, dan *Kunci sandi (passkey)*), kewajiban konfirmasi password, serta pembaruan password akun. |
+| 11 | `tests/Feature/Settings/ProfileUpdateTest.php` | 7 | Menguji halaman pengaturan profil (`/settings/profile`), pembaruan nama dan email, penghapusan akun dengan password konfirmasi yang benar, serta penolakan hapus akun jika password salah atau akun masih memiliki venue atau riwayat booking. |
+| 12 | `tests/Feature/Settings/SecurityTest.php` | 7 | Menguji halaman keamanan (`/settings/security`) berbahasa Indonesia (bagian *Perbarui password* dan *Autentikasi dua faktor*), kunci sandi (*passkey*) yang disembunyikan, kewajiban konfirmasi password, serta pembaruan password akun. |
 | 13 | `tests/Feature/RoleAccessTest.php` | 7 | Menguji middleware `role` (`EnsureRole`): pelanggan mendapat `403` di dasbor pemilik/admin, pemilik mendapat `403` di dasbor admin, pemilik dan admin mendapat `403` di `/my-bookings`, tamu diarahkan ke `/login`, pengalihan `/dashboard` per peran, serta penolakan `403` bagi pengguna `is_active = false`. |
-| 14 | `tests/Feature/TenantIsolationTest.php` | 5 | Menguji isolasi *multi-tenant* dan CRUD lapangan (`T01`–`T05`, `T09`): pemilik A mendapat `403` saat mengakses/mengubah/menghapus lapangan atau venue milik pemilik B (`T09`); pembuatan venue baru otomatis berstatus `pending` dengan *slug* unik; siklus penuh tambah (`T01`), lihat (`T02`), ubah (`T03`), dan *soft delete* lapangan; penolakan hapus lapangan yang masih memiliki booking aktif (`T04`); serta penolakan harga `-5`, `"abc"`, dan kosong (`T05`). |
+| 14 | `tests/Feature/TenantIsolationTest.php` | 6 | Menguji isolasi *multi-tenant* dan CRUD lapangan (`T01`–`T05`, `T09`): pemilik A mendapat `403` saat mengakses/mengubah/menghapus lapangan atau venue milik pemilik B (`T09`); pembuatan venue baru otomatis berstatus `pending` dengan *slug* unik; siklus penuh tambah (`T01`), lihat (`T02`), ubah (`T03`), dan *soft delete* lapangan; penolakan hapus lapangan yang masih memiliki booking aktif (`T04`); serta penolakan harga `-5`, `"abc"`, dan kosong (`T05`). |
 | 15 | `tests/Feature/AdminManagementTest.php` | 5 | Menguji manajemen admin: verifikasi venue (`pending` → `active` → `inactive`) dan filter status venue; penolakan `403` saat pemilik membuka `/admin/venues` (`T08`); penonaktifan akun pengguna sehingga tidak dapat login; pencegahan admin menonaktifkan akunnya sendiri; serta akurasi data pada dasbor admin. |
 | 16 | `tests/Feature/PublicVenueScheduleTest.php` | 5 | Menguji katalog dan jadwal publik: hanya menampilkan venue `active` dan menyembunyikan venue `pending`/`inactive`; filter kota dan jenis olahraga; pengembalian `404` untuk detail venue nonaktif/`pending`; penandaan status sel `terisi` (`is_active = 1`) dan `kosong` (`is_active = NULL`) pada grid jadwal; serta kalkulasi total harga dan DP 50% pada komponen Livewire `VenueBooking`. |
-| 17 | `tests/Feature/BookingManagementTest.php` | 5 | Menguji pembuatan booking melalui komponen Livewire maupun `POST /bookings`; penolakan durasi 5 jam dan tanggal lampau (`T05`); proteksi `403` antar-pelanggan saat melihat/membatalkan booking orang lain; pembatalan booking yang mengubah status ke `dibatalkan` dan melepas slot (`is_active = NULL`); serta hak pemilik melihat dan membatalkan booking di venue miliknya (dan `403` untuk pemilik venue lain). |
+| 17 | `tests/Feature/BookingManagementTest.php` | 6 | Menguji pembuatan booking melalui komponen Livewire maupun `POST /bookings`; penolakan durasi 5 jam dan tanggal lampau (`T05`); proteksi `403` antar-pelanggan saat melihat/membatalkan booking orang lain; pembatalan booking yang mengubah status ke `dibatalkan` dan melepas slot (`is_active = NULL`); serta hak pemilik melihat dan membatalkan booking di venue miliknya (dan `403` untuk pemilik venue lain); serta daftar booking berupa kartu di ponsel dan tabel di desktop. |
 | 18 | `tests/Feature/DoubleBookingTest.php` | 5 | Menguji `BookingService` secara mendalam (`T07`): penolakan *double booking* pada lapangan, tanggal, dan jam yang beririsan; pemesanan ulang pada slot yang telah dilepas (`is_active = NULL`); penolakan durasi > 4 jam, tanggal lampau, jam di luar operasional, lapangan nonaktif, dan venue `pending`; pembulatan DP 50% ke atas (`ceil`) dan penetapan `expires_at`; serta keberhasilan pemesanan jam sama pada lapangan berbeda. |
 | 19 | `tests/Feature/PaymentVerificationTest.php` | 6 | Menguji alur pembayaran DP (`T06`, `T14`): pengunggahan bukti DP valid (JPG/PNG/PDF) yang mengubah status menjadi `menunggu_verifikasi`; penolakan berkas `.exe` dan gambar > 2 MB (`T06`); penolakan unggah setelah melewati `expires_at`; proteksi `403` akses berkas bukti privat dari pelanggan/pemilik lain; alur penolakan bukti DP (perpanjangan `expires_at` 30 menit), unggah ulang, verifikasi DP (`terkonfirmasi`), dan penandaan `selesai` setelah jadwal lewat; serta kedaluwarsa otomatis saat detail booking dibuka melewati `expires_at`. |
-| 20 | `tests/Feature/OwnerDashboardAndReportTest.php` | 5 | Menguji akurasi metrik dasbor pemilik dan isolasi dari data pemilik lain; filter rentang tanggal laporan pendapatan dan rincian per lapangan; penolakan tanggal akhir sebelum tanggal awal; ekspor CSV berformat UTF-8 BOM yang hanya memuat transaksi milik pemilik pada periode terpilih; serta penolakan `403` saat pelanggan membuka `/owner/reports` (`T08`). |
+| 20 | `tests/Feature/OwnerDashboardAndReportTest.php` | 6 | Menguji akurasi metrik dasbor pemilik dan isolasi dari data pemilik lain; pemisahan **DP diterima** dan **Nilai booking**; filter rentang tanggal laporan dan rincian per lapangan; penolakan tanggal akhir sebelum tanggal awal; ekspor CSV berformat UTF-8 BOM yang hanya memuat transaksi milik pemilik pada periode terpilih; serta penolakan `403` saat pelanggan membuka `/owner/reports` (`T08`). |
+| 21 | `tests/Feature/MidtransPaymentTest.php` | 27 | Menguji pembayaran Midtrans dengan `Http::fake` (`T15`–`T18`): nominal, sisa waktu, dan alamat notifikasi yang dikirim; pemakaian ulang transaksi pending; `403` untuk pengguna lain; signature palsu, kunci kosong, dan nominal tidak cocok; `settlement`/`capture`; notifikasi berulang; booking tertutup yang tidak hidup lagi dan keterangan pengembalian dana; kegagalan Midtrans tanpa galat 500; serta sinkronisasi saat halaman dibuka dan oleh *scheduler*. |
+| 22 | `tests/Feature/PaymentsMigrationTest.php` | 1 | Memastikan migrasi kolom Midtrans dapat di-*rollback* dan dijalankan lagi tanpa mengubah baris pembayaran lama. |
+| 23 | `tests/Feature/ScheduleGridTest.php` | 3 | Menguji penentuan jam kosong pertama pada grid pelanggan (termasuk saat tanggal diganti) dan grid pemilik. |
+| 24 | `tests/Feature/ErrorPageTest.php` | 2 | Memastikan halaman error `403`, `404`, `419`, `500`, dan `503` berbahasa Indonesia, tidak memakai database, dan tidak membocorkan pesan galat. |
+| 25 | `tests/Feature/BookingAutoCloseTest.php` | 3 | Menguji penutupan otomatis booking `menunggu_verifikasi` setelah jam bermain selesai, termasuk booking yang berakhir pukul 24.00. |
 
 ---
 
-## 3. Tabel Skenario Pengujian Manual (`T01`–`T14`)
+## 3. Tabel Skenario Pengujian Manual (`T01`–`T18`)
 
-Tabel berikut merinci langkah pelaksanaan dan hasil yang diharapkan untuk keempat belas kasus uji manual sesuai spesifikasi teknis di `docs/SPESIFIKASI.md`:
+Tabel berikut merinci langkah pelaksanaan dan hasil yang diharapkan untuk kedelapan belas kasus uji manual sesuai spesifikasi teknis di `docs/SPESIFIKASI.md`:
 
 | Kode | Aspek yang Diuji | Langkah Pengujian | Hasil yang Diharapkan |
 |---|---|---|---|
@@ -102,6 +107,10 @@ Tabel berikut merinci langkah pelaksanaan dan hasil yang diharapkan untuk keempa
 | **T12** | Persistensi Layanan dan Data Setelah *Reboot* | 1. Catat jumlah booking dan pengguna saat ini.<br>2. Jalankan `sudo reboot` pada VM `kapanmain-srv`.<br>3. Setelah VM menyala kembali, periksa status layanan `nginx`, `php8.5-fpm`, `mysql`, `cloudflared-quick`, dan buka aplikasi di peramban. | Seluruh layanan otomatis berjalan (`active (running)`), IP `192.168.56.10` tetap terpasang, aplikasi langsung dapat diakses, dan seluruh data di basis data tetap utuh. |
 | **T13** | Aksesibilitas URL Publik HTTPS | 1. Jalankan perintah `kapanmain-url` di terminal VM untuk mendapatkan URL `https://*.trycloudflare.com`.<br>2. Buka URL tersebut menggunakan peramban dari perangkat luar (mis. ponsel dengan jaringan data seluler). | Aplikasi KapanMain berhasil terbuka melalui protokol **HTTPS** dengan sertifikat TLS valid dari Cloudflare, aset CSS/JS termuat rapi, dan fitur berjalan normal. |
 | **T14** | Kedaluwarsa Otomatis Booking | Buat booking baru sebagai pelanggan tanpa mengunggah bukti DP hingga melewati batas waktu `expires_at`, lalu tunggu eksekusi *scheduler* cron (1 menit). | Status booking otomatis berubah dari `menunggu_pembayaran` menjadi `kedaluwarsa`, dan nilai `is_active` pada `booking_slots` berubah menjadi `NULL` sehingga slot jadwal kembali berstatus `Kosong` di grid publik. |
+| **T15** | Pembayaran DP Lewat Midtrans (Sandbox) | 1. Buka aplikasi lewat URL HTTPS dari `kapanmain-url` dan masuk sebagai pelanggan.<br>2. Buat booking, lalu klik **Bayar DP dengan Midtrans** di halaman detail.<br>3. Pastikan nominal di halaman Midtrans sama dengan DP, pilih metode bayar, lalu selesaikan pembayaran dengan [simulator Midtrans](https://simulator.sandbox.midtrans.com). | Booking berubah menjadi **Terkonfirmasi** tanpa verifikasi pemilik. Riwayat pembayaran menampilkan metode, waktu bayar, dan status **Terverifikasi**. |
+| **T16** | Signature Notifikasi Palsu | Kirim notifikasi dengan signature sembarang (lihat bagian 6). | Dibalas **HTTP `403`**, status pembayaran dan booking tidak berubah. |
+| **T17** | Notifikasi Ganda | Setelah `T15` berhasil, salin isi notifikasinya dari dashboard Midtrans dan kirim sekali lagi (lihat bagian 6). | Dibalas **HTTP `200`**. Tetap ada satu pembayaran **Terverifikasi** dengan waktu bayar yang sama, dan status booking tidak berubah. |
+| **T18** | Transaksi Midtrans Tidak Dibayar | 1. Atur `PAYMENT_WINDOW_MINUTES` sementara seperti pada bagian 4 (gunakan `2` atau lebih agar tombol bayar dapat dipakai).<br>2. Buat booking, klik **Bayar DP dengan Midtrans**, lalu tinggalkan halaman bayar sampai batas waktu lewat. | Booking menjadi **Kedaluwarsa**, pembayaran Midtrans berstatus **Kedaluwarsa**, dan slot kembali **Kosong**. |
 
 ---
 
@@ -200,3 +209,25 @@ Pastikan angka pada seluruh kolom (`users`, `venues`, `courts`, `bookings`, `slo
 sudo mysql -e "DROP DATABASE kapanmain_restore_test;"
 ```
 
+---
+
+## 6. Prosedur Uji `T16` dan `T17` (Notifikasi Midtrans)
+
+### `T16`: signature palsu
+Kirim notifikasi palsu ke aplikasi:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST http://192.168.56.10/midtrans/notification -H 'Content-Type: application/json' -d '{"order_id":"KM-PALSU","status_code":"200","gross_amount":"1000.00","transaction_status":"settlement","signature_key":"palsu"}'
+```
+
+Keluaran harus `403`.
+
+### `T17`: notifikasi ganda
+1. Di dashboard Midtrans (Sandbox), buka **Settings > Configuration > See History**, pilih notifikasi HTTP milik transaksi `T15`, lalu salin isi JSON-nya ke berkas `/tmp/notifikasi.json` di VM.
+2. Kirim isi itu sekali lagi ke aplikasi:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST http://192.168.56.10/midtrans/notification -H 'Content-Type: application/json' -d @/tmp/notifikasi.json
+```
+
+Keluaran harus `200`, dan halaman detail booking tidak berubah.

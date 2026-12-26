@@ -20,7 +20,7 @@
         <!-- Header & Tombol Unduh CSV -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-ink">{{ __('Laporan pendapatan dan booking') }}</h1>
+                <h1 class="text-2xl font-bold text-ink">{{ __('Laporan booking dan DP') }}</h1>
                 <p class="mt-1 text-sm text-muted">
                     {{ __('Periode laporan:') }} {{ $formattedStartDate }} &ndash; {{ $formattedEndDate }}
                 </p>
@@ -38,7 +38,7 @@
         </div>
 
         @if ($alertError)
-            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-red-700 dark:bg-red-950/80 dark:text-red-200">
+            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-danger-line dark:bg-danger-light dark:text-danger-text">
                 {{ $alertError }}
             </div>
         @endif
@@ -85,27 +85,35 @@
         </div>
 
         <!-- Ringkasan Utama -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <!-- Total pendapatan (terkonfirmasi + selesai): Hijau -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-[#22C55E] bg-card p-5 shadow-none">
-                <div class="text-sm font-medium text-muted">{{ __('Total pendapatan (terkonfirmasi dan selesai)') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-[#22C55E]" data-test="report-total-revenue">
-                    Rp {{ number_format($totalRevenue, 0, ',', '.') }}
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <!-- DP diterima (pembayaran terverifikasi): Hijau -->
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-positive bg-card p-5 shadow-none">
+                <div class="text-sm font-medium text-muted">{{ __('DP diterima') }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-positive" data-test="report-dp-received">
+                    Rp {{ number_format($totalDpReceived, 0, ',', '.') }}
+                </div>
+            </div>
+
+            <!-- Nilai booking (terkonfirmasi + selesai): Biru -->
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
+                <div class="text-sm font-medium text-muted">{{ __('Nilai booking (terkonfirmasi dan selesai)') }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight" data-test="report-booking-value">
+                    Rp {{ number_format($totalBookingValue, 0, ',', '.') }}
                 </div>
             </div>
 
             <!-- Total booking periode ini: Biru -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Total booking periode ini') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]" data-test="report-total-bookings">
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight" data-test="report-total-bookings">
                     {{ $totalBookingsCount }}
                 </div>
             </div>
 
             <!-- Total jam terpakai: Biru -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Total jam terpakai') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]" data-test="report-total-hours">
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight" data-test="report-total-hours">
                     {{ $totalHoursUsed }} {{ __('jam') }}
                 </div>
             </div>
@@ -147,7 +155,8 @@
                             <th class="px-4 py-3 text-xs font-semibold text-white">{{ __('Venue') }}</th>
                             <th class="px-4 py-3 text-xs font-semibold text-white">{{ __('Jumlah booking') }}</th>
                             <th class="px-4 py-3 text-xs font-semibold text-white">{{ __('Jam terpakai') }}</th>
-                            <th class="px-4 py-3 text-right text-xs font-semibold text-white">{{ __('Pendapatan') }}</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-white">{{ __('Nilai booking') }}</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-white">{{ __('DP diterima') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line bg-card">
@@ -168,14 +177,17 @@
                                 <td class="px-4 py-3 font-medium text-ink">
                                     {{ $row['hours_used'] }} {{ __('jam') }}
                                 </td>
-                                <td class="px-4 py-3 text-right font-bold text-[#16A34A] dark:text-[#22C55E]">
-                                    Rp {{ number_format($row['revenue'], 0, ',', '.') }}
+                                <td class="px-4 py-3 text-right font-bold text-ink">
+                                    Rp {{ number_format($row['booking_value'], 0, ',', '.') }}
+                                </td>
+                                <td class="px-4 py-3 text-right font-bold text-[#16A34A] dark:text-positive">
+                                    Rp {{ number_format($row['dp_received'], 0, ',', '.') }}
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="p-6">
-                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+                                <td colspan="6" class="p-6">
+                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
                                         <p class="mb-3 text-sm font-medium text-ink">
                                             {{ __('Belum ada data lapangan untuk ditampilkan pada laporan ini.') }}
                                         </p>

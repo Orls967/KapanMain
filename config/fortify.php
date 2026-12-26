@@ -169,9 +169,8 @@ return [
             'confirmPassword' => true,
             // 'window' => 0
         ]),
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]),
+        // Kunci sandi terikat pada satu alamat web, sedangkan alamat aplikasi ini berganti-ganti.
+        // Features::passkeys(['confirmPassword' => true]),
     ],
 
 ];

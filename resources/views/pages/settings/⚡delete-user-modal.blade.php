@@ -19,7 +19,15 @@ new class extends Component {
             'password' => $this->currentPasswordRules(),
         ]);
 
-        tap(Auth::user(), $logout(...))->delete();
+        $user = Auth::user();
+
+        if ($user->venues()->exists() || $user->bookings()->exists()) {
+            $this->addError('account', 'Akun tidak dapat dihapus karena masih memiliki venue atau riwayat booking. Hubungi admin bila akun ingin dinonaktifkan.');
+
+            return;
+        }
+
+        tap($user, $logout(...))->delete();
 
         $this->redirect('/', navigate: true);
     }
@@ -36,6 +44,8 @@ new class extends Component {
         </div>
 
         <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
+
+        <flux:error name="account" />
 
         <div class="flex justify-end space-x-2 rtl:space-x-reverse">
             <flux:modal.close>

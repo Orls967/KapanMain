@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Court;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -55,6 +56,7 @@ class ReportController extends Controller
             ->whereIn('court_id', $courtIds)
             ->whereDate('booking_date', '>=', $startDate)
             ->whereDate('booking_date', '<=', $endDate)
+            ->withSum(['payments as dp_received' => fn ($query) => $query->where('status', 'verified')], 'amount')
             ->orderBy('booking_date')
             ->orderBy('start_hour')
             ->orderBy('id')
@@ -67,9 +69,7 @@ class ReportController extends Controller
             }
         }
 
-        $revenueBookings = $bookings->whereIn('status', ['terkonfirmasi', 'selesai']);
-        $totalRevenue = (int) $revenueBookings->sum('total_price');
-        $totalHoursUsed = (int) $revenueBookings->sum(
+        $totalHoursUsed = (int) $bookings->whereIn('status', Booking::CONFIRMED_STATUSES)->sum(
             fn (Booking $booking) => max(0, (int) $booking->end_hour - (int) $booking->start_hour)
         );
 
@@ -81,12 +81,10 @@ class ReportController extends Controller
 
         $courtBreakdown = $visibleCourts->map(function (Court $court) use ($bookingsByCourt): array {
             $courtBookings = $bookingsByCourt->get($court->id, collect());
-            $paidCourtBookings = $courtBookings->whereIn('status', ['terkonfirmasi', 'selesai']);
 
-            $hoursUsed = (int) $paidCourtBookings->sum(
+            $hoursUsed = (int) $courtBookings->whereIn('status', Booking::CONFIRMED_STATUSES)->sum(
                 fn (Booking $booking) => max(0, (int) $booking->end_hour - (int) $booking->start_hour)
             );
-            $revenue = (int) $paidCourtBookings->sum('total_price');
 
             return [
                 'court' => $court,
@@ -95,7 +93,8 @@ class ReportController extends Controller
                 'sport_type' => $court->sport_type,
                 'bookings_count' => $courtBookings->count(),
                 'hours_used' => $hoursUsed,
-                'revenue' => $revenue,
+                'booking_value' => $this->bookingValue($courtBookings),
+                'dp_received' => $this->dpReceived($courtBookings),
             ];
         });
 
@@ -107,7 +106,8 @@ class ReportController extends Controller
             'bookings' => $bookings,
             'totalBookingsCount' => $bookings->count(),
             'statusCounts' => $statusCounts,
-            'totalRevenue' => $totalRevenue,
+            'totalBookingValue' => $this->bookingValue($bookings),
+            'totalDpReceived' => $this->dpReceived($bookings),
             'totalHoursUsed' => $totalHoursUsed,
             'courtBreakdown' => $courtBreakdown,
         ]);
@@ -130,6 +130,7 @@ class ReportController extends Controller
             ->whereIn('court_id', $courtIds)
             ->whereDate('booking_date', '>=', $startDate)
             ->whereDate('booking_date', '<=', $endDate)
+            ->withSum(['payments as dp_received' => fn ($query) => $query->where('status', 'verified')], 'amount')
             ->orderBy('booking_date')
             ->orderBy('start_hour')
             ->orderBy('id')
@@ -146,7 +147,7 @@ class ReportController extends Controller
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv(
                 $handle,
-                ['Kode', 'Tanggal', 'Jam', 'Venue', 'Lapangan', 'Pelanggan', 'Status', 'Total', 'DP'],
+                ['Kode', 'Tanggal', 'Jam', 'Venue', 'Lapangan', 'Pelanggan', 'Status', 'Total', 'DP', 'Nilai booking', 'DP diterima'],
                 ',',
                 '"',
                 ''
@@ -165,6 +166,8 @@ class ReportController extends Controller
                         self::STATUS_LABELS[$booking->status] ?? str($booking->status)->headline()->toString(),
                         $booking->total_price,
                         $booking->dp_amount,
+                        $booking->reportedValue(),
+                        (int) $booking->getAttribute('dp_received'),
                     ],
                     ',',
                     '"',
@@ -176,6 +179,22 @@ class ReportController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * @param  Collection<int, Booking>  $bookings
+     */
+    private function bookingValue(Collection $bookings): int
+    {
+        return (int) $bookings->sum(fn (Booking $booking): int => $booking->reportedValue());
+    }
+
+    /**
+     * @param  Collection<int, Booking>  $bookings
+     */
+    private function dpReceived(Collection $bookings): int
+    {
+        return (int) $bookings->sum(fn (Booking $booking): int => (int) $booking->getAttribute('dp_received'));
     }
 
     /**
@@ -214,4 +233,3 @@ class ReportController extends Controller
         ];
     }
 }
-

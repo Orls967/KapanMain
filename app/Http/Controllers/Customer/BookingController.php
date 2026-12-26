@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Court;
+use App\Services\BookingExpiryService;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,12 +48,14 @@ class BookingController extends Controller
 
         return redirect()
             ->route('customer.bookings.show', $booking)
-            ->with('status', 'Pemesanan berhasil dibuat. Silakan unggah bukti pembayaran DP sebelum batas waktu berakhir.');
+            ->with('status', 'Pemesanan berhasil dibuat. Silakan bayar DP sebelum batas waktu berakhir.');
     }
 
-    public function show(Request $request, Booking $booking, BookingService $bookingService): View
+    public function show(Request $request, Booking $booking, BookingExpiryService $expiry): View
     {
         Gate::authorize('view', $booking);
+
+        $expiry->syncAndRelease($booking);
 
         $ownedBooking = $request->user()
             ->bookings()
@@ -61,14 +64,6 @@ class BookingController extends Controller
                 'payments' => fn ($query) => $query->latest(),
             ])
             ->findOrFail($booking->id);
-
-        if (
-            $ownedBooking->status === 'menunggu_pembayaran'
-            && $ownedBooking->expires_at !== null
-            && $ownedBooking->expires_at->isPast()
-        ) {
-            $bookingService->release($ownedBooking, 'kedaluwarsa');
-        }
 
         return view('customer.bookings.show', [
             'booking' => $ownedBooking,
@@ -99,4 +94,3 @@ class BookingController extends Controller
             ->with('status', 'Pemesanan berhasil dibatalkan dan slot jadwal telah dilepas.');
     }
 }
-

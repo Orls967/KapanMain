@@ -4,8 +4,10 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VenueController as AdminVenueController;
 use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
+use App\Http\Controllers\Customer\MidtransPaymentController;
 use App\Http\Controllers\Customer\PaymentController as CustomerPaymentController;
 use App\Http\Controllers\DashboardRedirectController;
+use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\Owner\BookingController as OwnerBookingController;
 use App\Http\Controllers\Owner\CourtController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
@@ -18,6 +20,9 @@ use Illuminate\Support\Facades\Route;
 // Halaman publik / pencarian dan detail venue
 Route::get('/', [PublicVenueController::class, 'index'])->name('home');
 Route::get('venues/{venue:slug}', [PublicVenueController::class, 'show'])->name('venues.show');
+
+// Notifikasi pembayaran dari Midtrans (diverifikasi lewat signature, tanpa login dan CSRF)
+Route::post('midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');
 
 Route::get('dashboard', DashboardRedirectController::class)
     ->middleware(['auth'])
@@ -57,6 +62,8 @@ Route::middleware(['auth', 'role:customer'])->name('customer.')->group(function 
     Route::get('my-bookings/{booking}', [CustomerBookingController::class, 'show'])->name('bookings.show');
     Route::patch('bookings/{booking}/cancel', [CustomerBookingController::class, 'cancel'])->name('bookings.cancel');
     Route::post('bookings/{booking}/payments', [CustomerPaymentController::class, 'store'])->name('payments.store');
+    Route::post('bookings/{booking}/midtrans', [MidtransPaymentController::class, 'store'])->name('midtrans.store');
+    Route::post('bookings/{booking}/midtrans/sync', [MidtransPaymentController::class, 'sync'])->name('midtrans.sync');
     Route::get('payments/{payment}/proof', [CustomerPaymentController::class, 'proof'])->name('payments.proof');
 });
 

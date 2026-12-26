@@ -17,26 +17,26 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-positive-line dark:bg-positive-light dark:text-positive-text">
                 {{ session('status') }}
             </div>
         @endif
 
         <!-- Kartu Ringkasan Venue -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Total venue') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $venues->count() }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight">{{ $venues->count() }}</div>
             </div>
 
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-[#22C55E] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-positive bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Venue aktif') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-[#22C55E]">{{ $venues->where('status', 'active')->count() }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-positive">{{ $venues->where('status', 'active')->count() }}</div>
             </div>
 
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-[#EF4444] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-alert bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Menunggu verifikasi admin') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-[#EF4444]">{{ $venues->where('status', 'pending')->count() }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-alert">{{ $venues->where('status', 'pending')->count() }}</div>
             </div>
         </div>
 
@@ -108,7 +108,7 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="p-6">
-                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
                                         <p class="mb-3 text-sm font-medium text-ink">
                                             {{ __('Anda belum memiliki venue yang terdaftar. Tambahkan venue pertama Anda untuk mulai mengelola lapangan.') }}
                                         </p>

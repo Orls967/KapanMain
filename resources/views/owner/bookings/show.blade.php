@@ -5,11 +5,6 @@
             'badminton' => 'Badminton',
             'mini_soccer' => 'Mini soccer',
         ];
-        $methodLabels = [
-            'transfer' => 'Transfer bank',
-            'ewallet' => 'E-wallet',
-            'cash' => 'Tunai',
-        ];
         $venue = $booking->court?->venue;
         $court = $booking->court;
         $customer = $booking->customer;
@@ -18,7 +13,7 @@
         $alertError = session('error') ?? $errors->first('booking') ?? $errors->first('payment');
 
         $payments = $booking->payments ?? collect();
-        $latestPayment = $payments->first();
+        $latestPayment = $payments->first(fn ($payment) => ! $payment->isMidtrans());
 
         $scheduleEndAt = $booking->booking_date
             ? \Illuminate\Support\Carbon::parse($booking->booking_date->toDateString())->startOfDay()->addHours((int) $booking->end_hour)
@@ -107,16 +102,20 @@
         @endif
 
         @if (session('status'))
-            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+            <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-positive-line dark:bg-positive-light dark:text-positive-text">
                 {{ session('status') }}
             </div>
         @endif
 
         @if ($alertError)
-            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-red-700 dark:bg-red-950/80 dark:text-red-200">
+            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-danger-line dark:bg-danger-light dark:text-danger-text">
                 {{ $alertError }}
             </div>
         @endif
+
+        <x-refund-notice :booking="$booking">
+            {{ __('Hubungi pelanggan untuk pengembaliannya.') }}
+        </x-refund-notice>
 
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             <!-- Kiri: Rincian Pelanggan & Jadwal -->
@@ -193,13 +192,13 @@
                     </dl>
                 </div>
 
-                <!-- Riwayat Bukti Pembayaran DP -->
+                <!-- Riwayat Pembayaran DP -->
                 <div class="rounded-xl border border-line bg-card p-6 shadow-none">
-                    <h2 class="text-lg font-bold text-ink">{{ __('Riwayat bukti pembayaran DP') }}</h2>
+                    <h2 class="text-lg font-bold text-ink">{{ __('Riwayat pembayaran DP') }}</h2>
 
                     @if ($payments->isEmpty())
-                        <div class="mt-4 rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-5 text-center">
-                            <p class="text-sm font-medium text-ink">{{ __('Pelanggan belum mengunggah bukti pembayaran DP.') }}</p>
+                        <div class="mt-4 rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-5 text-center">
+                            <p class="text-sm font-medium text-ink">{{ __('Belum ada pembayaran DP dari pelanggan.') }}</p>
                         </div>
                     @else
                         <div class="mt-4 space-y-3">
@@ -211,12 +210,16 @@
                                                 Rp {{ number_format($payment->amount, 0, ',', '.') }}
                                             </span>
                                             <span class="text-xs text-muted">
-                                                &middot; {{ $methodLabels[$payment->method] ?? $payment->method }}
+                                                &middot; {{ $payment->methodLabel() }}
                                             </span>
-                                            <x-payment-status-badge :status="$payment->status" />
+                                            <x-payment-status-badge :status="$payment->status" :method="$payment->method" />
                                         </div>
                                         <div class="mt-1 text-xs text-muted">
-                                            {{ __('Diunggah') }}: {{ $payment->created_at?->locale('id')->translatedFormat('l, d M Y H.i') }}
+                                            @if ($payment->paid_at)
+                                                {{ __('Dibayar') }}: {{ $payment->paid_at->locale('id')->translatedFormat('l, d M Y H.i') }}
+                                            @else
+                                                {{ $payment->isMidtrans() ? __('Dibuat') : __('Diunggah') }}: {{ $payment->created_at?->locale('id')->translatedFormat('l, d M Y H.i') }}
+                                            @endif
                                             @if ($payment->verified_at)
                                                 &middot; {{ __('Diproses') }}: {{ $payment->verified_at->locale('id')->translatedFormat('d M Y H.i') }}
                                             @endif
@@ -244,7 +247,7 @@
 
             <!-- Kanan: Rincian Biaya & Verifikasi DP (F11) -->
             <div class="lg:col-span-5 flex flex-col gap-6">
-                <div class="rounded-xl border border-line border-t-4 !border-t-[#1D4ED8] dark:!border-t-[#3B82F6] bg-card p-6 shadow-none">
+                <div class="rounded-xl border border-line border-t-4 !border-t-[#1D4ED8] dark:!border-t-highlight bg-card p-6 shadow-none">
                     <h2 class="text-lg font-bold text-ink">{{ __('Rincian biaya') }}</h2>
 
                     <dl class="mt-4 space-y-3 border-t border-line pt-4 text-sm">
@@ -262,7 +265,7 @@
 
                         <div class="flex items-center justify-between border-t border-line pt-3">
                             <dt class="font-medium text-muted">{{ __('Uang muka / DP (50%)') }}</dt>
-                            <dd class="text-lg font-bold text-[#16A34A] dark:text-[#22C55E]">
+                            <dd class="text-lg font-bold text-[#16A34A] dark:text-positive">
                                 Rp {{ number_format($booking->dp_amount, 0, ',', '.') }}
                             </dd>
                         </div>
@@ -283,7 +286,7 @@
                             </div>
                             <div class="flex items-center justify-between">
                                 <dt class="text-muted">{{ __('Metode') }}</dt>
-                                <dd class="font-medium text-ink">{{ $methodLabels[$latestPayment->method] ?? $latestPayment->method }}</dd>
+                                <dd class="font-medium text-ink">{{ $latestPayment->methodLabel() }}</dd>
                             </div>
                         </dl>
 

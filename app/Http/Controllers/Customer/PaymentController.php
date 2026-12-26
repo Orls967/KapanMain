@@ -41,8 +41,19 @@ class PaymentController extends Controller
         $proofPath = $request->file('proof')->store('payments', 'local');
 
         DB::transaction(function () use ($ownedBooking, $validated, $proofPath): void {
-            $payment = $ownedBooking->payments()->make([
-                'amount' => $ownedBooking->dp_amount,
+            // Pembayaran Midtrans bisa masuk saat berkas diunggah, jadi status dibaca ulang dengan kunci.
+            $locked = Booking::query()->lockForUpdate()->findOrFail($ownedBooking->id);
+
+            if ($locked->status !== 'menunggu_pembayaran') {
+                Storage::disk('local')->delete($proofPath);
+
+                throw ValidationException::withMessages([
+                    'proof' => 'Status booking sudah berubah, sehingga bukti pembayaran tidak disimpan.',
+                ]);
+            }
+
+            $payment = $locked->payments()->make([
+                'amount' => $locked->dp_amount,
                 'method' => (string) $validated['method'],
                 'proof_path' => $proofPath,
             ]);
@@ -51,7 +62,7 @@ class PaymentController extends Controller
                 'status' => 'pending',
             ])->save();
 
-            $ownedBooking->forceFill([
+            $locked->forceFill([
                 'status' => 'menunggu_verifikasi',
             ])->save();
         });
@@ -84,4 +95,3 @@ class PaymentController extends Controller
         return Storage::disk('local')->response($ownedPayment->proof_path);
     }
 }
-

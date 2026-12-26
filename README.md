@@ -11,8 +11,8 @@ Seluruh antarmuka menggunakan Bahasa Indonesia, responsif untuk perangkat selule
 | Peran | Nilai `role` | Fitur Utama |
 |---|---|---|
 | **Admin Platform** | `admin` | - Memantau ringkasan platform di dasbor admin (jumlah venue menunggu verifikasi, venue aktif, pemilik, pelanggan, dan booking bulan berjalan).<br>- Memverifikasi pendaftaran venue baru (`pending` → `active`) atau menonaktifkan venue (`inactive`).<br>- Mencari pengguna berdasarkan nama/email serta mengaktifkan atau menonaktifkan akun (`is_active`). |
-| **Pemilik Lapangan** | `owner` | - Memantau dasbor operasional venue miliknya (booking hari ini, antrean verifikasi DP, pendapatan bulan berjalan, lapangan aktif, dan 10 booking terbaru).<br>- Mendaftarkan venue baru (otomatis berstatus `pending` hingga diverifikasi admin) dan memperbarui profil serta jam operasional venue.<br>- Mengelola data lapangan olahraga (*Create, Read, Update, Soft Delete*) untuk jenis olahraga futsal, badminton, dan mini soccer.<br>- Memantau daftar pemesanan dan grid jadwal harian venue (hanya baca), melihat berkas bukti pembayaran DP privat, serta memverifikasi atau menolak bukti DP.<br>- Menandai booking `terkonfirmasi` menjadi `selesai` setelah jadwal bermain berakhir, atau membatalkan booking.<br>- Melihat laporan pendapatan dan penggunaan jam per lapangan berdasarkan rentang tanggal serta mengunduh laporan dalam format CSV (UTF-8 BOM). |
-| **Pelanggan** | `customer` | - Mencari dan memfilter venue olahraga aktif berdasarkan kota dan jenis olahraga.<br>- Melihat grid ketersediaan jadwal lapangan secara langsung (*real-time* melalui komponen Livewire) untuk hari ini hingga 30 hari ke depan.<br>- Memilih slot jam mulai dan durasi bermain (1–4 jam), melihat kalkulasi otomatis total harga dan uang muka (DP 50%), lalu membuat pemesanan.<br>- Mengunggah bukti pembayaran DP (transfer bank atau *e-wallet* dalam format JPG, JPEG, PNG, atau PDF maksimal 2 MB) sebelum batas waktu habis.<br>- Memantau status pemesanan, melihat hitung mundur batas waktu pembayaran, mengunduh/melihat bukti DP yang telah diunggah, atau membatalkan pemesanan. |
+| **Pemilik Lapangan** | `owner` | - Memantau dasbor operasional venue miliknya (booking hari ini, antrean verifikasi DP, lapangan aktif, DP diterima dan nilai booking bulan berjalan, dan 10 booking terbaru).<br>- Mendaftarkan venue baru (otomatis berstatus `pending` hingga diverifikasi admin) dan memperbarui profil serta jam operasional venue.<br>- Mengelola data lapangan olahraga (*Create, Read, Update, Soft Delete*) untuk jenis olahraga futsal, badminton, dan mini soccer.<br>- Memantau daftar pemesanan dan grid jadwal harian venue (hanya baca), melihat berkas bukti pembayaran DP privat, serta memverifikasi atau menolak bukti DP manual (pembayaran Midtrans terkonfirmasi otomatis).<br>- Menandai booking `terkonfirmasi` menjadi `selesai` setelah jadwal bermain berakhir, atau membatalkan booking.<br>- Melihat laporan nilai booking, DP diterima, dan penggunaan jam per lapangan berdasarkan rentang tanggal serta mengunduh laporan dalam format CSV (UTF-8 BOM). |
+| **Pelanggan** | `customer` | - Mencari dan memfilter venue olahraga aktif berdasarkan kota dan jenis olahraga.<br>- Melihat grid ketersediaan jadwal lapangan secara langsung (*real-time* melalui komponen Livewire) untuk hari ini hingga 30 hari ke depan.<br>- Memilih slot jam mulai dan durasi bermain (1–4 jam), melihat kalkulasi otomatis total harga dan uang muka (DP 50%), lalu membuat pemesanan.<br>- Membayar DP lewat Midtrans Snap (mode Sandbox) sehingga booking terkonfirmasi otomatis.<br>- Sebagai cadangan, mengunggah bukti pembayaran DP (transfer bank atau *e-wallet* dalam format JPG, JPEG, PNG, atau PDF maksimal 2 MB) sebelum batas waktu habis.<br>- Memantau status pemesanan, melihat hitung mundur batas waktu pembayaran, mengunduh/melihat bukti DP yang telah diunggah, atau membatalkan pemesanan. |
 
 > **Catatan Akun:** Akun `admin` dibuat melalui *seeder*. Halaman registrasi publik hanya mengizinkan pendaftaran sebagai **Pelanggan** (`customer`) atau **Pemilik Lapangan** (`owner`). Akun dengan status `is_active = false` ditolak saat login maupun saat mengakses rute terproteksi.
 
@@ -23,9 +23,11 @@ Seluruh antarmuka menggunakan Bahasa Indonesia, responsif untuk perangkat selule
 Aturan bisnis dikonfigurasi pada `config/kapanmain.php` dan ditegakkan secara terpusat oleh `App\Services\BookingService`:
 
 1. **Uang Muka (DP 50%)**: Nominal DP adalah **50%** dari total harga sewa lapangan (`durasi × harga_per_jam`), dibulatkan ke atas menggunakan `ceil()`.
-2. **Batas Waktu Pembayaran (30 Menit)**: Pelanggan wajib mengunggah bukti pembayaran DP dalam waktu **30 menit** sejak pemesanan dibuat (`PAYMENT_WINDOW_MINUTES=30`).
+2. **Batas Waktu Pembayaran (30 Menit)**: Pelanggan wajib membayar DP lewat Midtrans atau mengunggah bukti pembayaran dalam waktu **30 menit** sejak pemesanan dibuat (`PAYMENT_WINDOW_MINUTES=30`).
    - Jika pemilik menolak bukti DP, status booking dikembalikan dari `menunggu_verifikasi` ke `menunggu_pembayaran` dan batas waktu (`expires_at`) diperpanjang 30 menit sejak waktu penolakan.
-   - Jika batas waktu terlewati saat status masih `menunggu_pembayaran`, *scheduler* (atau pemeriksaan langsung saat halaman detail booking dibuka) otomatis mengubah status menjadi `kedaluwarsa` dan melepas slot jadwal.
+   - Jika batas waktu terlewati saat status masih `menunggu_pembayaran`, *scheduler* (atau pemeriksaan langsung saat halaman detail booking dibuka) otomatis mengubah status menjadi `kedaluwarsa` dan melepas slot jadwal. Transaksi Midtrans yang tertunda diperiksa dulu; bila Midtrans tidak merespons, pelepasan ditunda paling lama 5 menit.
+   - Booking yang masih `menunggu_verifikasi` saat jam bermain selesai juga ditutup otomatis menjadi `kedaluwarsa`.
+   - Pembayaran Midtrans yang masuk setelah booking ditutup tidak menghidupkan booking lagi, tetapi ditandai **Perlu pengembalian dana**.
 3. **Durasi Pemesanan (1–4 Jam)**: Pemesanan dilakukan dalam satuan jam bulat dengan durasi minimal **1 jam** dan maksimal **4 jam** (`end_hour` bersifat eksklusif; contoh: `10.00–12.00` mencakup slot jam `10` dan `11`).
 4. **Rentang Tanggal & Jam Operasional**: Pemesanan hanya diperbolehkan mulai **hari ini hingga 30 hari ke depan**. Jam yang sudah lewat pada hari ini atau berada di luar jam buka–tutup venue (`open_hour`–`close_hour`) tidak dapat dipesan.
 5. **Pencegahan *Double Booking***:
@@ -33,9 +35,10 @@ Aturan bisnis dikonfigurasi pada `config/kapanmain.php` dan ditegakkan secara te
      `UNIQUE (court_id, slot_date, slot_hour, is_active)`
    - Saat booking aktif dibuat di dalam transaksi database (`DB::transaction`), kolom `is_active` bernilai `1` (`true`). Jika dua pelanggan memesan lapangan dan jam yang beririsan secara bersamaan, basis data menolak transaksi kedua dengan `UniqueConstraintViolationException` yang ditangkap oleh `BookingService` dan diubah menjadi pesan validasi Bahasa Indonesia.
    - Saat booking berubah menjadi `dibatalkan` atau `kedaluwarsa`, pelepasan slot wajib melalui `BookingService::release()` yang mengubah `booking_slots.is_active` menjadi `NULL`. Karena indeks `UNIQUE` di MySQL mengizinkan banyak nilai `NULL`, slot jam yang sama dapat dipesan kembali tanpa menghapus riwayat pemesanan sebelumnya.
-6. **Kode Pemesanan & Perhitungan Pendapatan**:
+6. **Kode Pemesanan & Perhitungan Laporan**:
    - Kode booking dibuat otomatis dengan format `KM-` diikuti 8 karakter acak huruf besar/angka (contoh: `KM-A1B2C3D4`).
-   - Pendapatan di dasbor pemilik dan laporan hanya menjumlahkan `total_price` dari booking yang berstatus `terkonfirmasi` dan `selesai`.
+   - **Nilai booking** di dasbor pemilik dan laporan hanya menjumlahkan `total_price` dari booking yang berstatus `terkonfirmasi` dan `selesai`.
+   - **DP diterima** menjumlahkan pembayaran berstatus `verified`, termasuk dari booking yang kemudian dibatalkan atau kedaluwarsa. Keduanya dihitung menurut tanggal bermain.
 
 ---
 
@@ -46,13 +49,13 @@ KapanMain menyediakan tiga tema tampilan bergaya *sporty* dan *flat* (tanpa grad
 | Elemen | 1. Terang (Bawaan) | 2. Gelap | 3. Sistem (Merah) |
 |---|---|---|---|
 | **Atribut HTML** | `data-theme="terang"` | `data-theme="gelap"` | `data-theme="sistem"` |
-| **Bilah Atas (Navbar & Kepala Tabel)** | Navy `#0B2545`, teks putih | Biru `#1E40AF`, teks putih | Merah `#B91C1C`, teks putih |
-| **Latar Halaman Aplikasi** | Abu-abu kebiruan `#E8EEF6` | Hitam kebiruan `#0B0F17` | Abu-abu kebiruan `#E8EEF6` |
-| **Latar Halaman Auth (Motif Lapangan)** | Belang hijau rumput `#166534` / `#15803D` | Belang biru tua `#172554` / `#1E3A8A` | Belang merah `#B91C1C` / `#991B1B` |
-| **Kartu / Formulir** | Putih `#FFFFFF`, garis `#CBD5E1` | Hitam `#0B0D12`, garis `#2A2F3A` | Putih `#FFFFFF` (Auth: `#DCE6F2`) |
-| **Tombol Primer & Aksen Utama** | Biru `#1D4ED8` | Biru `#3B82F6` | Merah `#DC2626` |
-| **Tombol Positif / Aksi Sekunder** | Hijau `#16A34A` | Hijau `#22C55E` | Hijau `#16A34A` |
-| **Penanda Menu Aktif** | Garis bawah merah `#DC2626` `3px` | Garis bawah putih `3px` | Garis bawah putih `3px` |
+| **Bilah Atas (Navbar & Kepala Tabel)** | Navy `#0B2545`, teks putih | Bilah atas `#111827`, kepala tabel `#1E2532`, teks putih | Merah `#B91C1C`, teks putih |
+| **Latar Halaman Aplikasi** | Abu-abu kebiruan `#E8EEF6` | Hitam kebiruan `#0A0D14` | Abu-abu kebiruan `#E8EEF6` |
+| **Latar Halaman Auth (Motif Lapangan)** | Belang hijau rumput `#166534` / `#15803D` | Hitam kebiruan `#0A0D14`, tanpa belang | Belang merah `#B91C1C` / `#991B1B` |
+| **Kartu / Formulir** | Putih `#FFFFFF`, garis `#CBD5E1` | `#171B24`, garis `#2B3444` | Putih `#FFFFFF` (Auth: `#DCE6F2`) |
+| **Tombol Primer & Aksen Utama** | Biru `#1D4ED8` | Tombol `#2563EB`, aksen `#3B82F6` | Merah `#DC2626` |
+| **Tombol Positif / Aksi Sekunder** | Hijau `#16A34A` | Hijau `#16A34A` | Hijau `#16A34A` |
+| **Penanda Menu Aktif** | Garis bawah merah `#DC2626` `3px` | Garis bawah biru `#3B82F6` `3px` | Garis bawah putih `3px` |
 
 > **Catatan Tema Sistem:** Pada KapanMain, tema **Sistem** adalah tema ketiga bernuansa merah (seluruh elemen navy `#0B2545` dan biru `#1D4ED8` pada tema Terang diganti menjadi merah `#B91C1C` dan `#DC2626`), bukan mengikuti mode terang/gelap sistem operasi perangkat. Pilihan tema disimpan di `localStorage` peramban (`kapanmain_theme`).
 
@@ -72,6 +75,7 @@ KapanMain menyediakan tiga tema tampilan bergaya *sporty* dan *flat* (tanpa grad
 - **Backend**: Laravel Framework `^13.17`, Laravel Fortify `^1.37.2`, Laravel Tinker `^3.0`
 - **Komponen Reaktif & UI**: Livewire `^4.1`, Livewire Flux `^2.13.1`, Livewire Blaze `^1.0`
 - **Frontend & Aset**: Tailwind CSS `^4.0.7` (`@tailwindcss/vite` `^4.1.11`), Vite Plus `1.4.0`
+- **Pembayaran**: Midtrans Snap (Sandbox) melalui HTTP client bawaan Laravel, tanpa paket tambahan
 - **Pengujian & Kualitas Kode (Mode Pengembangan)**: PHPUnit `^12.5.23`, Larastan `^3.9`, Laravel Pint `^1.27`
 
 ---
@@ -131,9 +135,10 @@ KapanMain menyediakan tiga tema tampilan bergaya *sporty* dan *flat* (tanpa grad
 │   ├── Http/
 │   │   ├── Controllers/
 │   │   │   ├── Admin/          # DashboardController, VenueController, UserController
-│   │   │   ├── Customer/       # BookingController, PaymentController
+│   │   │   ├── Customer/       # BookingController, PaymentController, MidtransPaymentController
 │   │   │   ├── Owner/          # Dashboard, Venue, Court, Booking, Payment, Report
 │   │   │   ├── DashboardRedirectController.php
+│   │   │   ├── MidtransNotificationController.php  # Penerima notifikasi Midtrans
 │   │   │   └── PublicVenueController.php
 │   │   ├── Middleware/
 │   │   │   └── EnsureRole.php  # Middleware pemeriksaan peran & status aktif pengguna
@@ -143,7 +148,9 @@ KapanMain menyediakan tiga tema tampilan bergaya *sporty* dan *flat* (tanpa grad
 │   ├── Models/                 # User, Venue, Court, Booking, BookingSlot, Payment
 │   ├── Policies/               # VenuePolicy, CourtPolicy, BookingPolicy, PaymentPolicy
 │   └── Services/
-│       └── BookingService.php  # Transaksi pembuatan booking & pelepasan slot
+│       ├── BookingService.php        # Transaksi pembuatan booking & pelepasan slot
+│       ├── BookingExpiryService.php  # Cek Midtrans sebelum booking kedaluwarsa dilepas
+│       └── MidtransService.php       # Transaksi Snap, cek status, dan signature Midtrans
 ├── bootstrap/
 │   └── app.php                 # Registrasi alias middleware 'role' & trustProxies
 ├── config/
@@ -157,7 +164,7 @@ KapanMain menyediakan tiga tema tampilan bergaya *sporty* dan *flat* (tanpa grad
 ├── docs/
 │   ├── INSTALASI.md            # Panduan instalasi server dari nol hingga produksi
 │   ├── PENGGUNAAN.md           # Panduan penggunaan aplikasi per peran
-│   ├── PENGUJIAN.md            # Panduan pengujian otomatis, manual T01–T14, & uji restore
+│   ├── PENGUJIAN.md            # Panduan pengujian otomatis, manual T01–T18, & uji restore
 │   ├── SPESIFIKASI.md          # Dokumen spesifikasi teknis KapanMain
 │   └── wireframe/              # Berkas acuan wireframe antarmuka
 ├── public/                     # Document root Nginx (index.php & aset hasil build)
@@ -181,6 +188,6 @@ KapanMain menyediakan tiga tema tampilan bergaya *sporty* dan *flat* (tanpa grad
 
 - **[Panduan Instalasi (`docs/INSTALASI.md`)](docs/INSTALASI.md)** — Langkah demi langkah instalasi dari pembuatan VM di VirtualBox, konfigurasi jaringan, pengerasan keamanan (SSH & UFW), pemasangan LEMP stack, konfigurasi aplikasi, mode produksi, Cloudflare Tunnel, pencadangan otomatis, hingga pemecahan masalah.
 - **[Panduan Penggunaan (`docs/PENGGUNAAN.md`)](docs/PENGGUNAAN.md)** — Petunjuk penggunaan fitur aplikasi langkah demi langkah untuk pengunjung umum, pelanggan, pemilik lapangan, dan admin platform beserta keterangan warna slot dan *badge* status.
-- **[Panduan Pengujian (`docs/PENGUJIAN.md`)](docs/PENGUJIAN.md)** — Cara menjalankan pengujian otomatis (`php artisan test`), rincian cakupan setiap berkas uji, matriks skenario uji manual `T01`–`T14`, simulasi kedaluwarsa otomatis 1 menit, dan prosedur uji pemulihan (*restore*) cadangan basis data.
+- **[Panduan Pengujian (`docs/PENGUJIAN.md`)](docs/PENGUJIAN.md)** — Cara menjalankan pengujian otomatis (`php artisan test`), rincian cakupan setiap berkas uji, matriks skenario uji manual `T01`–`T18`, simulasi kedaluwarsa otomatis 1 menit, dan prosedur uji pemulihan (*restore*) cadangan basis data.
 - **[Spesifikasi Teknis (`docs/SPESIFIKASI.md`)](docs/SPESIFIKASI.md)** — Dokumen acuan spesifikasi bisnis, skema tabel, rute, keamanan, dan aturan tampilan KapanMain.
 

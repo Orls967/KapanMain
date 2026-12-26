@@ -36,7 +36,7 @@ Bilah navigasi atas (*navbar*) selalu tampil di seluruh halaman dengan susunan:
 1. Klik tombol **Masuk** di pojok kanan atas.
 2. Masukkan **Email** dan **Password** Anda.
 3. Centang kotak **Ingat saya** apabila ingin mempertahankan sesi login lebih lama.
-4. Klik tombol **Masuk** (atau gunakan fitur masuk dengan kunci sandi/*passkey* apabila sebelumnya sudah didaftarkan pada akun Anda).
+4. Klik tombol **Masuk**.
 5. **Ketentuan Keamanan Login**:
    - Percobaan login dibatasi maksimal **5 kali gagal per menit**. Pada percobaan ke-6 yang gagal, sistem mengunci sementara percobaan login dan menampilkan pesan *"Terlalu banyak percobaan login. Silakan coba lagi dalam ... detik."*
    - Jika akun telah dinonaktifkan oleh admin (`is_active = false`), login akan ditolak dengan pesan *"Akun Anda dinonaktifkan. Hubungi admin."*
@@ -48,7 +48,7 @@ Bilah navigasi atas (*navbar*) selalu tampil di seluruh halaman dengan susunan:
 4. Buka tautan reset password tersebut (`/reset-password/{token}`), masukkan password baru beserta konfirmasinya, lalu simpan untuk kembali masuk.
 
 ### 1.4 Mengganti Tema Tampilan (Terang, Gelap, Sistem)
-KapanMain memiliki tiga tema tampilan: **Terang** (bawaan, bilah atas *navy*), **Gelap** (bilah atas biru, latar gelap), dan **Sistem** (tema merah khas KapanMain di mana seluruh aksen *navy* dan biru diganti menjadi merah).
+KapanMain memiliki tiga tema tampilan: **Terang** (bawaan, bilah atas *navy*), **Gelap** (bilah atas dan latar gelap, aksen biru), dan **Sistem** (tema merah khas KapanMain di mana seluruh aksen *navy* dan biru diganti menjadi merah).
 - **Cara Cepat (Di Semua Halaman)**: Klik tombol ikon tema di sebelah kanan bilah navigasi atas (tersedia juga di halaman login, registrasi, dan lupa password). Setiap klik akan memutar tema secara berurutan: **Terang → Gelap → Sistem**.
 - **Melalui Halaman Pengaturan**:
   1. Klik nama Anda di kanan atas bilah navigasi, lalu pilih **Profil**.
@@ -60,12 +60,11 @@ KapanMain memiliki tiga tema tampilan: **Terang** (bawaan, bilah atas *navy*), *
 2. **Memperbarui Profil**:
    - Ubah **Nama lengkap**, **Email**, atau **Nomor telepon (opsional)**.
    - Klik tombol **Simpan perubahan** hingga muncul notifikasi *"Profil berhasil diperbarui."*
-   - Di bagian bawah halaman **Profil**, Anda juga dapat menghapus akun secara permanen melalui bagian **Hapus akun** dengan memasukkan password konfirmasi.
-3. **Mengubah Password, 2FA, dan Passkey**:
+   - Di bagian bawah halaman **Profil**, Anda juga dapat menghapus akun secara permanen melalui bagian **Hapus akun** dengan memasukkan password konfirmasi. Akun yang masih memiliki venue atau riwayat booking tidak dapat dihapus; hubungi admin bila ingin menonaktifkannya.
+3. **Mengubah Password dan 2FA**:
    - Klik tab **Keamanan** (`/settings/security`) pada menu pengaturan (masukkan password Anda terlebih dahulu jika diminta konfirmasi).
    - Pada bagian **Perbarui password**, isi **Password saat ini**, **Password baru**, dan **Konfirmasi password**, lalu klik **Simpan**.
    - Pada bagian **Autentikasi dua faktor**, klik **Aktifkan 2FA** untuk mengamankan akun dengan aplikasi autentikator, atau **Nonaktifkan 2FA** jika ingin mematikannya.
-   - Pada bagian **Kunci sandi (passkey)**, Anda dapat mendaftarkan atau menghapus kunci sandi perangkat untuk masuk tanpa password.
 
 ---
 
@@ -81,16 +80,16 @@ KapanMain memiliki tiga tema tampilan: **Terang** (bawaan, bilah atas *navy*), *
 4. Klik nama venue atau tombol **Lihat jadwal** untuk membuka halaman jadwal venue tersebut.
 
 ### 2.2 Membaca Warna Sel pada Grid Slot Jadwal (`/venues/{slug}`)
-Pada halaman detail venue (`/venues/{slug}`), bagian kiri menampilkan pilihan **Pilih tanggal bermain** (hari ini hingga 30 hari ke depan) beserta tabel grid ketersediaan per lapangan dan jam operasional.
+Pada halaman detail venue (`/venues/{slug}`), bagian kiri menampilkan pilihan **Pilih tanggal bermain** (hari ini hingga 30 hari ke depan) beserta tabel grid ketersediaan per lapangan dan jam operasional. Grid otomatis bergeser ke jam kosong pertama saat dibuka dan saat tanggal diganti. Geser ke samping untuk melihat jam lain; nama lapangan tetap terlihat.
 
 Berikut arti warna setiap sel slot pada grid jadwal:
 
 | Status Sel | Label di Sel | Warna Tampilan (Terang & Sistem / Gelap) | Arti dan Interaksi |
 |---|---|---|---|
-| **Kosong** (`kosong`) | `Kosong` | Latar hijau muda `#DCFCE7`, teks hijau `#166534`, garis hijau `#16A34A` (Gelap: latar `#052E16`, teks `#86EFAC`, garis `#22C55E`) | Slot jadwal masih tersedia. **Dapat diklik** untuk memilih jam mulai bermain. |
-| **Dipilih** (`dipilih`) | `Dipilih` | Terang: biru `#1D4ED8`<br>Gelap: biru `#3B82F6`<br>Sistem: merah `#DC2626`<br>(Teks putih `#FFFFFF`) | Slot jam yang sedang Anda pilih berdasarkan jam mulai dan durasi bermain (1–4 jam). |
-| **Terisi** (`terisi`) | `Terisi` | Latar abu-abu *slate* `#E2E8F0`, teks `#334155`, garis `#64748B` (Gelap: latar `#1E293B`, teks `#CBD5E1`) | Slot sudah dipesan oleh pengguna lain (`is_active = 1`). **Tidak dapat diklik**. |
-| **Jam lewat** (`lewat`) | `Lewat` | Latar abu-abu pudar `#F8FAFC` (Gelap: `#1A1D24`), teks `#475569` / `#94A3B8`, opasitas `50%` | Jam bermain pada hari ini yang sudah terlewat dari waktu sekarang. **Tidak dapat diklik**. |
+| **Kosong** (`kosong`) | `Kosong` | Latar hijau muda `#DCFCE7`, teks hijau `#166534`, garis hijau `#16A34A` (Gelap: latar `#0F2E1D`, teks `#86EFAC`, garis `#1F6B3F`) | Slot jadwal masih tersedia. **Dapat diklik** untuk memilih jam mulai bermain. |
+| **Dipilih** (`dipilih`) | `Dipilih` | Terang: biru `#1D4ED8`<br>Gelap: biru `#2563EB`<br>Sistem: merah `#DC2626`<br>(Teks putih `#FFFFFF`) | Slot jam yang sedang Anda pilih berdasarkan jam mulai dan durasi bermain (1–4 jam). |
+| **Terisi** (`terisi`) | `Terisi` | Latar abu-abu *slate* `#E2E8F0`, teks `#334155`, garis `#64748B` (Gelap: latar `#232A37`, teks `#94A3B8`) | Slot sudah dipesan oleh pengguna lain (`is_active = 1`). **Tidak dapat diklik**. |
+| **Jam lewat** (`lewat`) | `Lewat` | Latar abu-abu pudar `#F8FAFC`, teks `#475569`, opasitas `50%` (Gelap: tanpa latar, teks `#64748B`) | Jam bermain pada hari ini yang sudah terlewat dari waktu sekarang. **Tidak dapat diklik**. |
 
 ### 2.3 Membuat Pemesanan (Booking)
 1. Pada halaman detail venue (`/venues/{slug}`), pilih tanggal bermain melalui daftar pilih **Pilih tanggal bermain**.
@@ -103,27 +102,37 @@ Berikut arti warna setiap sel slot pada grid jadwal:
    - Jika Anda masuk sebagai Pemilik atau Admin, panel akan menampilkan pesan *"Masuk sebagai pelanggan untuk memesan"* dan tombol dinonaktifkan.
    - Jika Anda masuk sebagai **Pelanggan**, pemesanan langsung disimpan dengan kode unik `KM-XXXXXXXX` dan Anda diarahkan ke halaman **Detail booking** (`/my-bookings/{booking}`).
 
-### 2.4 Mengunggah Bukti Pembayaran DP (`/my-bookings/{booking}`)
-1. Sesaat setelah pemesanan dibuat, status booking adalah **Menunggu pembayaran**.
-2. Di bagian atas halaman **Detail booking**, terdapat kartu beraksen merah **Batas waktu pembayaran uang muka (DP)** yang menampilkan nominal DP yang wajib dibayar, jam batas akhir pembayaran, dan penunjuk **Sisa waktu** hitung mundur (`30:00` menit).
-3. Lakukan transfer pembayaran DP sebesar 50% sesuai nominal yang tertera (Anda dapat menghubungi nomor telepon venue yang tercantum pada informasi jadwal dan formulir unggah).
-4. Pada kartu **Unggah bukti pembayaran DP** di kolom sebelah kanan:
+### 2.4 Membayar DP (`/my-bookings/{booking}`)
+Sesaat setelah pemesanan dibuat, status booking adalah **Menunggu pembayaran**. Di bagian atas halaman **Detail booking**, terdapat kartu beraksen merah **Batas waktu pembayaran uang muka (DP)** yang menampilkan nominal DP yang wajib dibayar, jam batas akhir pembayaran, dan penunjuk **Sisa waktu** hitung mundur (`30:00` menit).
+
+**Pilihan utama: Midtrans**
+1. Pada kartu **Bayar DP lewat Midtrans**, klik **Bayar DP dengan Midtrans**. Anda diarahkan ke halaman bayar Midtrans dengan nominal DP yang sudah terisi.
+2. Pilih metode bayar dan selesaikan pembayaran sebelum batas waktu. Jika halaman bayar tertutup, klik tombol yang sama; transaksi sebelumnya dibuka lagi selama masih berlaku.
+3. Setelah pembayaran diterima, status booking langsung menjadi **Terkonfirmasi** tanpa menunggu verifikasi pemilik. Jika belum berubah, klik **Cek status pembayaran**.
+4. Selama aplikasi memakai mode Sandbox, kartu ini menampilkan *"Mode uji coba, tidak memakai uang asli"*.
+5. Tombol bayar tidak dapat dipakai bila sisa waktu kurang dari 1 menit. Bila Midtrans sedang bermasalah, gunakan pembayaran manual di bawah.
+6. Bila pembayaran baru masuk setelah booking **Kedaluwarsa** atau **Dibatalkan**, booking tidak aktif lagi dan muncul keterangan **Perlu pengembalian dana**. Hubungi venue untuk pengembaliannya.
+
+**Pilihan kedua: pembayaran manual**
+1. Transfer DP sesuai nominal yang tertera.
+2. Pada kartu **Pembayaran manual** di kolom sebelah kanan:
    - Pilih **Metode pembayaran**: **Transfer bank** atau **E-wallet**.
    - Pilih berkas bukti transfer pada isian **Berkas bukti pembayaran (JPG, PNG, PDF maks. 2 MB)**.
    - Klik tombol **Unggah bukti pembayaran**.
-5. Setelah berhasil diunggah:
+3. Setelah berhasil diunggah:
    - Status booking otomatis berubah menjadi **Menunggu verifikasi**.
-   - Data unggahan muncul pada bagian **Riwayat bukti pembayaran DP** dengan status bukti **Menunggu verifikasi** dan tautan **Lihat bukti** untuk melihat/mengunduh berkas yang telah Anda kirim.
+   - Data unggahan muncul pada bagian **Riwayat pembayaran DP** dengan status bukti **Menunggu verifikasi** dan tautan **Lihat bukti** untuk melihat/mengunduh berkas yang telah Anda kirim.
 
 ### 2.5 Memantau Status dan Membatalkan Booking (`/my-bookings`)
-1. Klik menu **Booking Saya** (`/my-bookings`) di bilah navigasi atas untuk melihat tabel seluruh riwayat pemesanan Anda.
+1. Klik menu **Booking Saya** (`/my-bookings`) di bilah navigasi atas untuk melihat seluruh riwayat pemesanan Anda. Di ponsel, riwayat tampil sebagai kartu; di layar lebih lebar sebagai tabel.
 2. Klik kode booking (`KM-...`) atau tombol **Detail** untuk membuka rincian pemesanan:
    - Apabila pemilik venue **memverifikasi** bukti DP Anda, status booking berubah menjadi **Terkonfirmasi** (hijau).
    - Apabila pemilik venue **menolak** bukti DP Anda, status bukti lama ditandai **Ditolak**, status booking dikembalikan menjadi **Menunggu pembayaran**, dan batas waktu unggah ulang diperpanjang **30 menit** sejak waktu penolakan sehingga formulir unggah bukti muncul kembali.
-   - Apabila batas waktu 30 menit habis sebelum Anda mengunggah bukti DP, status booking otomatis berubah menjadi **Kedaluwarsa** dan slot jadwal dilepas kembali.
+   - Apabila batas waktu 30 menit habis sebelum Anda membayar DP, status booking otomatis berubah menjadi **Kedaluwarsa** dan slot jadwal dilepas kembali.
+   - Apabila bukti DP belum diverifikasi sampai jam bermain selesai, booking juga ditutup menjadi **Kedaluwarsa**.
 3. **Cara Membatalkan Booking**:
    - Pelanggan dapat membatalkan pemesanan selama statusnya masih **Menunggu pembayaran** atau **Menunggu verifikasi**.
-   - Klik tombol merah **Batalkan** pada tabel **Booking Saya** atau tombol **Batalkan booking** di pojok kanan atas halaman **Detail booking**.
+   - Klik tombol merah **Batalkan** pada daftar **Booking Saya** atau tombol **Batalkan booking** di pojok kanan atas halaman **Detail booking**.
    - Pada jendela dialog **Konfirmasi pembatalan booking**, klik tombol merah **Ya, batalkan**. Status booking akan berubah menjadi **Dibatalkan** dan slot jadwal langsung terbuka kembali untuk publik.
 
 ---
@@ -132,11 +141,13 @@ Berikut arti warna setiap sel slot pada grid jadwal:
 
 ### 3.1 Memantau Dasbor Pemilik (`/owner/dashboard`)
 Saat masuk sebagai Pemilik Lapangan, Anda diarahkan ke **Dasbor Pemilik** (`/owner/dashboard`) yang menampilkan:
-1. **Empat Kartu Angka Ringkasan**:
+1. **Lima Kartu Angka Ringkasan**:
    - **Booking hari ini**: Jumlah seluruh pemesanan yang dijadwalkan bermain hari ini di venue milik Anda.
    - **Menunggu verifikasi DP** (aksen merah): Jumlah booking yang telah mengunggah bukti DP dan memerlukan pemeriksaan segera.
-   - **Pendapatan bulan ini** (aksen hijau): Total nilai `total_price` dari booking berstatus **Terkonfirmasi** dan **Selesai** pada bulan berjalan.
    - **Lapangan aktif**: Jumlah lapangan berstatus aktif di seluruh venue milik Anda.
+   - **DP diterima bulan ini** (aksen hijau): Jumlah pembayaran DP yang sudah **Terverifikasi**, termasuk dari booking yang kemudian dibatalkan atau kedaluwarsa.
+   - **Nilai booking bulan ini**: Total harga booking berstatus **Terkonfirmasi** dan **Selesai**.
+   - Kedua angka uang dihitung menurut tanggal bermain, bukan tanggal pembayaran.
 2. **Tabel Booking Terbaru**: Menampilkan 10 pemesanan terakhir di venue Anda. Untuk booking yang berstatus **Menunggu verifikasi**, tersedia tombol pintas **Verifikasi** di samping tombol **Detail**.
 
 ### 3.2 Mendaftarkan Venue Baru dan Menunggu Verifikasi Admin (`/owner/venues`)
@@ -175,16 +186,19 @@ Saat masuk sebagai Pemilik Lapangan, Anda diarahkan ke **Dasbor Pemilik** (`/own
 ### 3.4 Memantau Daftar Booking dan Grid Jadwal Harian (`/owner/bookings`)
 1. Klik menu **Booking** (`/owner/bookings`) di bilah navigasi atas.
 2. Gunakan panel filter untuk menyaring daftar berdasarkan **Tanggal bermain** dan **Status booking** (`Semua status`, `Menunggu pembayaran`, `Menunggu verifikasi`, `Terkonfirmasi`, `Selesai`, `Dibatalkan`, `Kedaluwarsa`), lalu klik **Filter** (atau **Reset**).
-3. Bagian atas menampilkan tabel **Daftar booking venue Anda** (kode, nama & nomor telepon pelanggan, venue/lapangan, jadwal, total/DP, status, serta tombol **Detail** dan **Batalkan**).
-4. Bagian bawah menampilkan **Grid jadwal venue Anda** (tampilan hanya baca) untuk tanggal yang dipilih sehingga pemilik dapat melihat peta ketersediaan seluruh lapangan (**Kosong**, **Terisi**, **Lewat**) dalam satu layar.
+3. Bagian atas menampilkan **Daftar booking venue Anda**, berupa kartu di ponsel dan tabel di layar lebih lebar (kode, nama & nomor telepon pelanggan, venue/lapangan, jadwal, total/DP, status, serta tombol **Detail** dan **Batalkan**).
+4. Bagian bawah menampilkan **Grid jadwal venue Anda** (tampilan hanya baca) untuk tanggal yang dipilih sehingga pemilik dapat melihat peta ketersediaan seluruh lapangan (**Kosong**, **Terisi**, **Lewat**) dalam satu layar. Grid otomatis bergeser ke jam kosong pertama.
 
 ### 3.5 Memverifikasi atau Menolak Bukti Pembayaran DP (`/owner/bookings/{booking}`)
 1. Dari **Dasbor Pemilik** atau halaman **Kelola booking** (`/owner/bookings`), klik kode booking atau tombol **Detail** (atau tombol **Verifikasi** di dasbor) pada pemesanan yang berstatus **Menunggu verifikasi**.
 2. Pada kolom kanan di bawah **Rincian biaya**, periksa kartu **Bukti pembayaran terbaru**:
-   - Klik tombol **Lihat berkas bukti pembayaran** (atau tautan **Lihat bukti** pada bagian **Riwayat bukti pembayaran DP**) untuk membuka gambar JPG/PNG atau mengunduh berkas PDF bukti pembayaran di tab baru.
+   - Klik tombol **Lihat berkas bukti pembayaran** (atau tautan **Lihat bukti** pada bagian **Riwayat pembayaran DP**) untuk membuka gambar JPG/PNG atau mengunduh berkas PDF bukti pembayaran di tab baru.
 3. Pilih tindakan verifikasi:
    - **Terima / Verifikasi DP**: Klik tombol hijau **Verifikasi**. Status bukti pembayaran berubah menjadi **Terverifikasi** (mencatat nama pemeriksa dan waktu verifikasi), dan status booking berubah menjadi **Terkonfirmasi**.
    - **Tolak Bukti DP**: Klik tombol merah **Tolak**. Status bukti pembayaran ditandai **Ditolak**, status booking dikembalikan menjadi **Menunggu pembayaran**, dan batas waktu unggah ulang (`expires_at`) diperpanjang **30 menit** sejak saat penolakan agar pelanggan dapat mengunggah bukti yang valid.
+4. **Pembayaran Midtrans** tidak perlu diverifikasi: booking terkonfirmasi otomatis dan pembayarannya tampil di **Riwayat pembayaran DP** beserta metode, waktu bayar, dan status.
+5. Verifikasi bukti sebelum jam bermain selesai. Setelah itu, booking yang masih **Menunggu verifikasi** otomatis ditutup menjadi **Kedaluwarsa**.
+6. Bila muncul keterangan **Perlu pengembalian dana**, uang DP lewat Midtrans sudah diterima padahal booking tidak aktif lagi, atau DP terbayar lebih dari sekali. Hubungi pelanggan dan kembalikan dananya di luar aplikasi.
 
 ### 3.6 Menandai Booking Selesai (`/owner/bookings/{booking}`)
 1. Buka halaman **Detail booking** (`/owner/bookings/{booking}`) untuk pemesanan yang berstatus **Terkonfirmasi**.
@@ -194,25 +208,27 @@ Saat masuk sebagai Pemilik Lapangan, Anda diarahkan ke **Dasbor Pemilik** (`/own
 
 ### 3.7 Membatalkan Booking oleh Pemilik
 1. Pemilik venue dapat membatalkan pemesanan yang berstatus **Menunggu pembayaran**, **Menunggu verifikasi**, maupun **Terkonfirmasi**.
-2. Klik tombol merah **Batalkan** pada tabel **Daftar booking venue Anda** (`/owner/bookings`) atau tombol **Batalkan booking** di halaman **Detail booking** (`/owner/bookings/{booking}`).
+2. Klik tombol merah **Batalkan** pada **Daftar booking venue Anda** (`/owner/bookings`) atau tombol **Batalkan booking** di halaman **Detail booking** (`/owner/bookings/{booking}`).
 3. Konfirmasi pada dialog modal dengan mengeklik **Ya, batalkan**. Status booking berubah menjadi **Dibatalkan** dan slot jadwal lapangan langsung dilepas kembali.
 
-### 3.8 Melihat Laporan Pendapatan dan Mengunduh CSV (`/owner/reports`)
+### 3.8 Melihat Laporan Booking dan DP serta Mengunduh CSV (`/owner/reports`)
 1. Klik menu **Laporan** (`/owner/reports`) di bilah navigasi atas.
 2. Secara bawaan, laporan menampilkan transaksi dari tanggal awal hingga akhir bulan berjalan. Untuk mengubah periode:
    - Pilih **Tanggal awal** dan **Tanggal akhir** (tanggal akhir harus sama atau setelah tanggal awal).
    - Klik tombol **Terapkan filter** (atau **Reset** untuk kembali ke bulan berjalan).
 3. Halaman laporan menyajikan:
-   - **Tiga Kartu Ringkasan Utama**:
-     1. **Total pendapatan (terkonfirmasi dan selesai)** (hijau).
-     2. **Total booking periode ini** (biru/merah di tema Sistem).
-     3. **Total jam terpakai** dari booking yang terkonfirmasi dan selesai.
+   - **Empat Kartu Ringkasan Utama**:
+     1. **DP diterima** (hijau): jumlah pembayaran DP yang sudah **Terverifikasi**.
+     2. **Nilai booking (terkonfirmasi dan selesai)** (biru/merah di tema Sistem).
+     3. **Total booking periode ini** (biru/merah di tema Sistem).
+     4. **Total jam terpakai** dari booking yang terkonfirmasi dan selesai.
    - **Jumlah booking per status**: Enam kartu yang merinci jumlah booking untuk masing-masing status pada periode terpilih.
-   - **Tabel Rincian per lapangan**: Menampilkan nama lapangan, jenis olahraga, nama venue, jumlah booking, jam terpakai, dan pendapatan masing-masing lapangan.
+   - **Tabel Rincian per lapangan**: Menampilkan nama lapangan, jenis olahraga, nama venue, jumlah booking, jam terpakai, nilai booking, dan DP diterima masing-masing lapangan.
 4. **Mengunduh Laporan CSV**:
    - Klik tombol hijau **Unduh CSV** di pojok kanan atas halaman laporan.
    - Peramban akan mengunduh berkas bernama `laporan-kapanmain-YYYY-MM-DD_YYYY-MM-DD.csv` sesuai rentang tanggal filter aktif.
-   - Berkas CSV dilengkapi penanda *UTF-8 Byte Order Mark* (BOM) sehingga kolom-kolomnya (`Kode`, `Tanggal`, `Jam`, `Venue`, `Lapangan`, `Pelanggan`, `Status`, `Total`, `DP`) langsung terbaca rapi di Microsoft Excel maupun LibreOffice Calc.
+   - Berkas CSV dilengkapi penanda *UTF-8 Byte Order Mark* (BOM) sehingga kolom-kolomnya (`Kode`, `Tanggal`, `Jam`, `Venue`, `Lapangan`, `Pelanggan`, `Status`, `Total`, `DP`, `Nilai booking`, `DP diterima`) langsung terbaca rapi di Microsoft Excel maupun LibreOffice Calc.
+   - `Total` dan `DP` adalah harga dan DP yang ditagihkan untuk setiap booking. `Nilai booking` bernilai `0` bila booking belum **Terkonfirmasi** atau **Selesai**, sehingga jumlah kolom `Nilai booking` dan `DP diterima` sama dengan angka di halaman laporan.
 
 ---
 
@@ -252,26 +268,27 @@ Saat masuk sebagai Admin Platform, Anda diarahkan ke **Dasbor Admin** (`/admin/d
 
 | Nilai `status` di Database | Label Badge | Warna Badge (Terang & Sistem / Gelap) | Arti / Kondisi Pemicu | Status Slot (`booking_slots.is_active`) |
 |---|---|---|---|---|
-| `menunggu_pembayaran` | **Menunggu pembayaran** | Kuning *Amber* (`bg-amber-100 text-amber-950 border-amber-400` / Gelap: `bg-amber-950/80 text-amber-200 border-amber-700`) | Booking baru dibuat dan menunggu pelanggan mengunggah bukti pembayaran DP 50% sebelum `expires_at` (30 menit), atau bukti DP sebelumnya baru saja ditolak pemilik. | `1` (Terkunci / Terisi) |
-| `menunggu_verifikasi` | **Menunggu verifikasi** | Biru (`bg-blue-100 text-blue-950 border-blue-400` / Gelap: `bg-blue-950/80 text-blue-200 border-blue-700`) | Pelanggan telah mengunggah berkas bukti pembayaran DP dan sedang menunggu pemeriksaan oleh pemilik venue. | `1` (Terkunci / Terisi) |
-| `terkonfirmasi` | **Terkonfirmasi** | Hijau *Emerald* (`bg-emerald-100 text-emerald-950 border-emerald-400` / Gelap: `bg-emerald-950/80 text-emerald-200 border-emerald-700`) | Bukti pembayaran DP telah diverifikasi oleh pemilik venue. Jadwal resmi terkonfirmasi dan dihitung sebagai pendapatan. | `1` (Terkunci / Terisi) |
-| `selesai` | **Selesai** | Abu-abu *Slate* (`bg-slate-200 text-slate-900 border-slate-400` / Gelap: `bg-slate-800 text-slate-200 border-slate-600`) | Jadwal bermain telah selesai berlangsung dan pemilik venue telah menekan tombol **Tandai selesai**. Dihitung sebagai pendapatan. | `1` (Riwayat selesai) |
-| `dibatalkan` | **Dibatalkan** | Merah (`bg-red-100 text-red-950 border-red-400` / Gelap: `bg-red-950/80 text-red-200 border-red-700`) | Pemesanan dibatalkan oleh pelanggan (saat `menunggu_pembayaran` / `menunggu_verifikasi`) atau oleh pemilik venue (termasuk saat `terkonfirmasi`). | `NULL` (Dilepas / Kosong kembali) |
-| `kedaluwarsa` | **Kedaluwarsa** | Merah Muda *Rose* (`bg-rose-100 text-rose-900 border-rose-400` / Gelap: `bg-rose-950/80 text-rose-200 border-rose-700`) | Batas waktu 30 menit (`expires_at`) habis saat status masih `menunggu_pembayaran`. Diubah otomatis oleh *scheduler* atau saat halaman detail dibuka. | `NULL` (Dilepas / Kosong kembali) |
+| `menunggu_pembayaran` | **Menunggu pembayaran** | Kuning *Amber* (`bg-amber-100 text-amber-950 border-amber-400` / Gelap: `bg-amber-950/80 text-amber-200 border-amber-700`) | Booking baru dibuat dan menunggu pelanggan membayar DP 50% (Midtrans atau unggah bukti) sebelum `expires_at` (30 menit), atau bukti DP sebelumnya baru saja ditolak pemilik. | `1` (Terkunci / Terisi) |
+| `menunggu_verifikasi` | **Menunggu verifikasi** | Biru (`bg-blue-100 text-blue-950 border-blue-400` / Gelap: latar `#13233F`, teks `#93C5FD`, garis `#28497F`) | Pelanggan telah mengunggah berkas bukti pembayaran DP dan sedang menunggu pemeriksaan oleh pemilik venue. | `1` (Terkunci / Terisi) |
+| `terkonfirmasi` | **Terkonfirmasi** | Hijau *Emerald* (`bg-emerald-100 text-emerald-950 border-emerald-400` / Gelap: latar `#0F2E1D`, teks `#86EFAC`, garis `#1F6B3F`) | Pembayaran Midtrans berhasil, atau bukti pembayaran DP telah diverifikasi oleh pemilik venue. Jadwal resmi terkonfirmasi dan masuk hitungan nilai booking. | `1` (Terkunci / Terisi) |
+| `selesai` | **Selesai** | Abu-abu *Slate* (`bg-slate-200 text-slate-900 border-slate-400` / Gelap: latar `#232A37`, teks `#CBD5E1`, garis `#3A4558`) | Jadwal bermain telah selesai berlangsung dan pemilik venue telah menekan tombol **Tandai selesai**. Masuk hitungan nilai booking. | `1` (Riwayat selesai) |
+| `dibatalkan` | **Dibatalkan** | Merah (`bg-red-100 text-red-950 border-red-400` / Gelap: latar `#3A1618`, teks `#FCA5A5`, garis `#7F2A2E`) | Pemesanan dibatalkan oleh pelanggan (saat `menunggu_pembayaran` / `menunggu_verifikasi`) atau oleh pemilik venue (termasuk saat `terkonfirmasi`). | `NULL` (Dilepas / Kosong kembali) |
+| `kedaluwarsa` | **Kedaluwarsa** | Merah Muda *Rose* (`bg-rose-100 text-rose-900 border-rose-400` / Gelap: sama dengan badge merah) | Batas waktu 30 menit (`expires_at`) habis saat status masih `menunggu_pembayaran`, atau jam bermain selesai saat status masih `menunggu_verifikasi`. Diubah otomatis oleh *scheduler* atau saat halaman detail dibuka. | `NULL` (Dilepas / Kosong kembali) |
 
-### 5.2 Status Bukti Pembayaran DP (`x-payment-status-badge`)
+### 5.2 Status Pembayaran DP (`x-payment-status-badge`)
 
 | Nilai `status` | Label Badge | Warna Badge | Arti |
 |---|---|---|---|
-| `pending` | **Menunggu verifikasi** | Kuning *Amber* (`bg-amber-100` / `dark:bg-amber-950/80`) | Bukti DP baru diunggah pelanggan dan belum diperiksa pemilik venue. |
-| `verified` | **Terverifikasi** | Hijau *Emerald* (`bg-emerald-100` / `dark:bg-emerald-950/80`) | Bukti DP telah disetujui oleh pemilik venue. |
-| `rejected` | **Ditolak** | Merah (`bg-red-100` / `dark:bg-red-950/80`) | Bukti DP ditolak oleh pemilik venue; pelanggan harus mengunggah bukti baru. |
+| `pending` | **Menunggu verifikasi** | Kuning *Amber* (`bg-amber-100` / `dark:bg-amber-950/80`) | Bukti DP baru diunggah pelanggan dan belum diperiksa pemilik venue. Untuk Midtrans, label ini berbunyi **Menunggu pembayaran**. |
+| `verified` | **Terverifikasi** | Hijau *Emerald* (`bg-emerald-100` / Gelap: `#0F2E1D`) | Bukti DP telah disetujui oleh pemilik venue, atau pembayaran Midtrans sudah diterima. |
+| `rejected` | **Ditolak** | Merah (`bg-red-100` / Gelap: `#3A1618`) | Bukti DP ditolak oleh pemilik venue; pelanggan harus mengunggah bukti baru. |
+| `expired` | **Kedaluwarsa** | Merah Muda *Rose* (`bg-rose-100` / Gelap: `#3A1618`) | Transaksi Midtrans tidak dibayar, dibatalkan, atau ditolak penyedia pembayaran. |
 
 ### 5.3 Status Venue (`x-venue-status-badge`)
 
 | Nilai `status` | Label Badge | Warna Badge | Arti |
 |---|---|---|---|
 | `pending` | **Menunggu verifikasi admin** | Kuning *Amber* (`bg-amber-100` / `dark:bg-amber-950/80`) | Venue baru didaftarkan oleh pemilik dan belum tampil di halaman publik. |
-| `active` | **Aktif** | Hijau *Emerald* (`bg-emerald-100` / `dark:bg-emerald-950/80`) | Venue telah diverifikasi admin, tampil di katalog publik, dan lapangannya dapat dipesan. |
-| `inactive` | **Nonaktif** | Abu-abu *Slate* (`bg-slate-200` / `dark:bg-slate-800`) | Venue dinonaktifkan oleh admin dan disembunyikan dari halaman publik. |
+| `active` | **Aktif** | Hijau *Emerald* (`bg-emerald-100` / Gelap: `#0F2E1D`) | Venue telah diverifikasi admin, tampil di katalog publik, dan lapangannya dapat dipesan. |
+| `inactive` | **Nonaktif** | Abu-abu *Slate* (`bg-slate-200` / Gelap: `#232A37`) | Venue dinonaktifkan oleh admin dan disembunyikan dari halaman publik. |
 

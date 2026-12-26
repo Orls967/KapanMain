@@ -5,6 +5,7 @@ namespace Tests\Feature\Settings;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -23,9 +24,6 @@ class SecurityTest extends TestCase
             'confirm' => true,
             'confirmPassword' => true,
         ]);
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]);
     }
 
     public function test_security_settings_page_can_be_rendered(): void
@@ -38,10 +36,24 @@ class SecurityTest extends TestCase
 
         $response->assertOk();
 
-        $response->assertSee('Kunci sandi (passkey)');
-        $response->assertSee('Belum ada kunci sandi');
+        $response->assertDontSee('Kunci sandi (passkey)');
+        $response->assertDontSee('Belum ada kunci sandi');
         $response->assertSee('Autentikasi dua faktor');
         $response->assertSee('Aktifkan 2FA');
+    }
+
+    public function test_passkeys_are_hidden_on_login_and_password_confirmation(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSee('kunci sandi');
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('password.confirm'))
+            ->assertOk()
+            ->assertDontSee('kunci sandi');
+
+        $this->assertFalse(Route::has('passkey.login'));
     }
 
     public function test_security_settings_page_requires_password_confirmation_when_enabled(): void

@@ -8,7 +8,9 @@
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <x-passkey-verify />
+        @if (\Laravel\Fortify\Features::canManagePasskeys())
+            <x-passkey-verify />
+        @endif
 
         <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-4">
             @csrf

@@ -54,21 +54,21 @@
 
         <!-- Grid Jadwal per Lapangan Aktif -->
         @if ($courts->isEmpty())
-            <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+            <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
                 <p class="text-sm font-medium text-ink">
                     {{ __('Belum ada lapangan aktif yang dapat dipesan di venue ini.') }}
                 </p>
             </div>
         @else
-            <div class="overflow-x-auto rounded-lg border border-line">
+            <x-schedule-scroll wire:key="schedule-{{ $date }}" :first-free-hour="$firstFreeHour">
                 <table class="w-full border-collapse text-left text-sm text-ink">
                     <thead class="bg-navbar text-white">
                         <tr>
-                            <th class="min-w-[180px] px-4 py-3 text-xs font-semibold text-white">
+                            <th class="schedule-sticky min-w-[124px] px-3 py-3 text-xs font-semibold text-white sm:min-w-[180px] sm:px-4">
                                 {{ __('Lapangan') }}
                             </th>
                             @foreach ($hours as $hour)
-                                <th class="min-w-[74px] px-2 py-3 text-center text-xs font-semibold text-white">
+                                <th data-hour-column="{{ $hour }}" class="min-w-[74px] px-2 py-3 text-center text-xs font-semibold text-white">
                                     {{ sprintf('%02d.00', $hour) }}
                                 </th>
                             @endforeach
@@ -77,7 +77,7 @@
                     <tbody class="divide-y divide-line bg-card">
                         @foreach ($courts as $court)
                             <tr>
-                                <td class="px-4 py-3 align-middle">
+                                <td class="schedule-sticky px-3 py-3 align-middle sm:px-4">
                                     <div class="font-semibold text-ink">{{ $court->name }}</div>
                                     <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                                         <span>{{ $sportLabels[$court->sport_type] ?? $court->sport_type }}</span>
@@ -142,7 +142,7 @@
                         @endforeach
                     </tbody>
                 </table>
-            </div>
+            </x-schedule-scroll>
 
             <p class="text-xs text-muted">
                 {{ __('Klik sel jam mulai yang berwarna hijau pada tabel di atas, lalu sesuaikan durasi 1 sampai 4 jam di panel ringkasan.') }}
@@ -151,7 +151,7 @@
     </div>
 
     <!-- Kanan: Panel Ringkasan Pemesanan -->
-    <div class="lg:col-span-4 rounded-xl border border-line border-t-4 !border-t-[#1D4ED8] dark:!border-t-[#3B82F6] bg-card p-5 sm:p-6 shadow-none">
+    <div class="lg:col-span-4 rounded-xl border border-line border-t-4 !border-t-[#1D4ED8] dark:!border-t-highlight bg-card p-5 sm:p-6 shadow-none">
         <h2 class="text-lg font-bold text-ink">{{ __('Ringkasan pemesanan') }}</h2>
         <p class="mt-1 text-xs text-muted">{{ __('Rincian jadwal, total biaya sewa, dan uang muka (DP).') }}</p>
 
@@ -238,7 +238,7 @@
 
             <div class="flex items-center justify-between text-sm">
                 <span class="font-medium text-muted">{{ __('DP (:percent%)', ['percent' => $dpPercent]) }}</span>
-                <span class="text-lg font-bold text-[#16A34A] dark:text-[#22C55E]" data-test="summary-dp">
+                <span class="text-lg font-bold text-[#16A34A] dark:text-positive" data-test="summary-dp">
                     Rp {{ number_format($dpAmount, 0, ',', '.') }}
                 </span>
             </div>
@@ -250,7 +250,7 @@
 
         @if ($panelError)
             <div
-                class="mt-4 rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-900 dark:border-red-700 dark:bg-red-950/80 dark:text-red-200"
+                class="mt-4 rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-900 dark:border-danger-line dark:bg-danger-light dark:text-danger-text"
                 data-test="booking-error"
             >
                 {{ $panelError }}
@@ -262,7 +262,7 @@
                 {{ __('Masuk sebagai pelanggan untuk memesan') }}
             </div>
         @elseif ($bookingNotice)
-            <div class="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
+            <div class="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-950 dark:border-positive-line dark:bg-positive-light dark:text-positive-text">
                 {{ $bookingNotice }}
             </div>
         @endif

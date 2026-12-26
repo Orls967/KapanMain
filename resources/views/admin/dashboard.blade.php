@@ -19,33 +19,33 @@
         <!-- 5 Kartu Angka Beraksen -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <!-- Venue menunggu verifikasi: Merah (butuh tindakan) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-[#EF4444] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#DC2626] dark:!border-l-alert bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Venue menunggu verifikasi') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-[#EF4444]">{{ $pendingVenuesCount }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#DC2626] dark:text-alert">{{ $pendingVenuesCount }}</div>
             </div>
 
             <!-- Venue aktif: Hijau (aktif) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-[#22C55E] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#16A34A] dark:!border-l-positive bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Venue aktif') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-[#22C55E]">{{ $activeVenuesCount }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#16A34A] dark:text-positive">{{ $activeVenuesCount }}</div>
             </div>
 
             <!-- Pemilik: Biru (jumlah umum) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Pemilik') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $ownersCount }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight">{{ $ownersCount }}</div>
             </div>
 
             <!-- Pelanggan: Biru (jumlah umum) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Pelanggan') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $customersCount }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight">{{ $customersCount }}</div>
             </div>
 
             <!-- Booking bulan ini: Biru (jumlah umum) -->
-            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-[#3B82F6] bg-card p-5 shadow-none">
+            <div class="rounded-xl border border-line border-l-4 !border-l-[#1D4ED8] dark:!border-l-highlight bg-card p-5 shadow-none">
                 <div class="text-sm font-medium text-muted">{{ __('Booking bulan ini') }}</div>
-                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-[#3B82F6]">{{ $monthlyBookingsCount }}</div>
+                <div class="mt-2 text-3xl font-bold text-[#1D4ED8] dark:text-highlight">{{ $monthlyBookingsCount }}</div>
             </div>
         </div>
 
@@ -95,7 +95,7 @@
                             <tr>
                                 <td colspan="5" class="p-6">
                                     <!-- Keadaan kosong: Kotak garis putus-putus hijau -->
-                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-[#22C55E] p-6 text-center">
+                                    <div class="rounded-lg border-2 border-dashed border-[#16A34A] dark:border-positive p-6 text-center">
                                         <p class="text-sm text-ink font-medium">{{ __('Belum ada venue yang menunggu verifikasi.') }}</p>
                                     </div>
                                 </td>

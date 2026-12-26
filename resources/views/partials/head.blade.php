@@ -9,41 +9,38 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-@fonts
-
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-
+{{-- Dijalankan sebelum CSS dimuat supaya halaman langsung tampil dengan tema pilihan. --}}
 <script>
     (function () {
-        var theme = localStorage.getItem('kapanmain_theme') || 'terang';
-        if (!['terang', 'gelap', 'sistem'].includes(theme)) {
-            theme = 'terang';
+        function savedTheme() {
+            var theme = localStorage.getItem('kapanmain_theme');
+
+            return ['terang', 'gelap', 'sistem'].includes(theme) ? theme : 'terang';
         }
 
-        document.documentElement.setAttribute('data-theme', theme);
-        if (theme === 'gelap') {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
+        function applyTheme(theme) {
+            var root = document.documentElement;
+
+            root.setAttribute('data-theme', theme);
+            root.classList.toggle('dark', theme === 'gelap');
+            root.style.colorScheme = theme === 'gelap' ? 'dark' : 'light';
         }
 
-        localStorage.setItem('kapanmain_theme', theme);
-        localStorage.setItem('flux.appearance', theme === 'gelap' ? 'dark' : 'light');
+        function saveTheme(theme) {
+            localStorage.setItem('kapanmain_theme', theme);
+            localStorage.setItem('flux.appearance', theme === 'gelap' ? 'dark' : 'light');
+        }
+
+        applyTheme(savedTheme());
+        saveTheme(savedTheme());
 
         window.__setTheme = function (newTheme) {
             if (!['terang', 'gelap', 'sistem'].includes(newTheme)) {
                 newTheme = 'terang';
             }
 
-            localStorage.setItem('kapanmain_theme', newTheme);
-            localStorage.setItem('flux.appearance', newTheme === 'gelap' ? 'dark' : 'light');
-            document.documentElement.setAttribute('data-theme', newTheme);
-
-            if (newTheme === 'gelap') {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
+            saveTheme(newTheme);
+            applyTheme(newTheme);
 
             window.dispatchEvent(new CustomEvent('kapanmain-theme-changed', { detail: { theme: newTheme } }));
 
@@ -64,14 +61,19 @@
             }
         };
 
+        // Livewire menghapus atribut <html> saat berpindah halaman, jadi tema dipasang lagi tepat saat halaman ditukar.
+        document.addEventListener('livewire:navigating', function (event) {
+            event.detail.onSwap(function () {
+                applyTheme(savedTheme());
+            });
+        });
+
         document.addEventListener('livewire:navigated', function () {
-            var currentTheme = localStorage.getItem('kapanmain_theme') || 'terang';
-            document.documentElement.setAttribute('data-theme', currentTheme);
-            if (currentTheme === 'gelap') {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
+            applyTheme(savedTheme());
         });
     })();
 </script>
+
+@fonts
+
+@vite(['resources/css/app.css', 'resources/js/app.js'])

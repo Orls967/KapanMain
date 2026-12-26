@@ -11,13 +11,15 @@
 
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <x-passkey-verify
-            options-route="passkey.confirm-options"
-            submit-route="passkey.confirm"
-            :label="__('Konfirmasi dengan kunci sandi')"
-            :loading-label="__('Mengonfirmasi...')"
-            :separator="__('Atau konfirmasi dengan password')"
-        />
+        @if (\Laravel\Fortify\Features::canManagePasskeys())
+            <x-passkey-verify
+                options-route="passkey.confirm-options"
+                submit-route="passkey.confirm"
+                :label="__('Konfirmasi dengan kunci sandi')"
+                :loading-label="__('Mengonfirmasi...')"
+                :separator="__('Atau konfirmasi dengan password')"
+            />
+        @endif
 
         <form method="POST" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-4">
             @csrf

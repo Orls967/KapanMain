@@ -147,7 +147,7 @@ class VenueBooking extends Component
             throw $e;
         }
 
-        session()->flash('status', 'Pemesanan berhasil dibuat. Silakan unggah bukti pembayaran DP sebelum batas waktu berakhir.');
+        session()->flash('status', 'Pemesanan berhasil dibuat. Silakan bayar DP sebelum batas waktu berakhir.');
 
         $this->redirect(route('customer.bookings.show', $booking));
     }
@@ -233,6 +233,11 @@ class VenueBooking extends Component
 
         $occupied = $this->occupiedSlotsMap($courts->pluck('id')->map(fn ($id) => (int) $id)->all());
 
+        $firstFreeHour = collect($hours)->first(
+            fn (int $hour): bool => ! $this->isPastHour($hour)
+                && $courts->contains(fn (Court $court): bool => empty($occupied[$court->id][$hour])),
+        );
+
         /** @var Court|null $selectedCourt */
         $selectedCourt = $this->selectedCourtId !== null
             ? $courts->firstWhere('id', $this->selectedCourtId)
@@ -268,6 +273,7 @@ class VenueBooking extends Component
             'courts' => $courts,
             'hours' => $hours,
             'occupied' => $occupied,
+            'firstFreeHour' => $firstFreeHour,
             'selectedCourt' => $selectedCourt,
             'hasSelection' => $hasSelection,
             'duration' => $displayDuration,
