@@ -111,7 +111,29 @@ class ProfileUpdateTest extends TestCase
         $this->assertModelExists($venue);
     }
 
-    private function assertAccountDeletionIsRefused(User $user): void
+    public function test_admin_cannot_delete_their_account(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Simpan perubahan')
+            ->assertDontSee('Hapus akun');
+
+        $this->assertAccountDeletionIsRefused($admin, 'Akun admin tidak dapat dihapus.');
+    }
+
+    public function test_customer_and_owner_still_see_the_delete_account_section(): void
+    {
+        foreach (['customer', 'owner'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role]))
+                ->get(route('profile.edit'))
+                ->assertSee('Hapus akun');
+        }
+    }
+
+    private function assertAccountDeletionIsRefused(User $user, string $message = 'Akun tidak dapat dihapus'): void
     {
         $this->actingAs($user);
 
@@ -120,7 +142,7 @@ class ProfileUpdateTest extends TestCase
             ->call('deleteUser')
             ->assertHasErrors('account')
             ->assertNoRedirect()
-            ->assertSee('Akun tidak dapat dihapus');
+            ->assertSee($message);
 
         $this->assertModelExists($user);
         $this->assertAuthenticatedAs($user);

@@ -10,12 +10,15 @@ use App\Models\Venue;
 use App\Services\BookingService;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -48,6 +51,7 @@ class MidtransPaymentTest extends TestCase
         ]);
 
         Http::preventStrayRequests();
+        Sleep::fake();
         $this->travelTo(now()->startOfDay()->setHour(9));
 
         $this->owner = User::factory()->create(['role' => 'owner']);
@@ -374,6 +378,7 @@ class MidtransPaymentTest extends TestCase
     {
         Http::fake([self::SNAP_ENDPOINT => Http::sequence()
             ->pushFailedConnection()
+            ->pushFailedConnection()
             ->push(['error_messages' => ['Access denied']], 401)
             ->push('<html>galat</html>', 500)]);
 
@@ -383,6 +388,9 @@ class MidtransPaymentTest extends TestCase
                 ->assertSessionHas('error', fn (string $message): bool => str_contains($message, 'Pembayaran manual'));
         }
 
+        // Koneksi gagal dicoba dua kali, sedangkan balasan 401 dan 500 tidak diulang.
+        Http::assertSentCount(4);
+
         config(['services.midtrans.server_key' => null]);
         $this->pay()->assertRedirect(route('customer.bookings.show', $this->booking))->assertSessionHas('error');
 
@@ -391,6 +399,62 @@ class MidtransPaymentTest extends TestCase
             ->get(route('customer.bookings.show', $this->booking))
             ->assertOk()
             ->assertSee('Pembayaran manual');
+    }
+
+    public function test_payment_page_request_is_retried_once_after_connection_failure(): void
+    {
+        $lock = 'midtrans-booking-'.$this->booking->id;
+        $attempts = 0;
+        Http::fake([self::SNAP_ENDPOINT => function (HttpRequest $request, array $options) use ($lock, &$attempts) {
+            $attempts++;
+            $this->assertSame([8, 15], [$options['connect_timeout'], $options['timeout']]);
+
+            // Kedua percobaan memakan waktu paling lama, dan kunci harus tetap berlaku sampai selesai.
+            $this->travel(15)->seconds();
+            $this->assertFalse(Cache::lock($lock, 1)->get());
+
+            return $attempts === 1
+                ? throw new ConnectionException('Could not resolve host')
+                : Http::response(['redirect_url' => self::PAY_URL], 201);
+        }]);
+
+        $this->pay()->assertRedirect(self::PAY_URL);
+
+        $this->assertSame(2, $attempts);
+        Sleep::assertSequence([Sleep::for(300)->milliseconds()]);
+        $this->assertSame('pending', $this->booking->payments()->sole()->status);
+        $this->assertTrue(Cache::lock($lock, 1)->get());
+    }
+
+    public function test_status_request_is_retried_once_after_connection_failure(): void
+    {
+        $payment = $this->createPayment();
+        $attempts = 0;
+        Http::fake([self::STATUS_ENDPOINT => function (HttpRequest $request, array $options) use ($payment, &$attempts) {
+            $attempts++;
+            $this->assertSame([8, 12], [$options['connect_timeout'], $options['timeout']]);
+
+            return $attempts === 1
+                ? throw new ConnectionException('Could not resolve host')
+                : Http::response($this->statusBody($payment, 'settlement'));
+        }]);
+
+        $this->notify($payment)->assertOk();
+
+        $this->assertSame(2, $attempts);
+        $this->assertSame('verified', $payment->fresh()->status);
+    }
+
+    public function test_not_found_status_is_not_retried(): void
+    {
+        $payment = $this->createPayment();
+        Http::fake([self::STATUS_ENDPOINT => Http::response(['status_code' => '404'], 404)]);
+
+        $this->notify($payment)->assertOk();
+
+        Http::assertSentCount(1);
+        Sleep::assertNeverSlept();
+        $this->assertUnpaid($payment);
     }
 
     public function test_opening_booking_detail_syncs_pending_transaction(): void
@@ -412,13 +476,16 @@ class MidtransPaymentTest extends TestCase
         Http::fake([self::STATUS_ENDPOINT => Http::sequence()
             ->push(['status_code' => '404', 'status_message' => "Transaction doesn't exist."], 404)
             ->pushFailedConnection()
+            ->pushFailedConnection()
             ->push($this->statusBody($payment, 'settlement'))]);
 
         $check = fn (): TestResponse => $this->actingAs($this->customer)
             ->post(route('customer.midtrans.sync', $this->booking))
             ->assertRedirect(route('customer.bookings.show', $this->booking));
 
-        $check()->assertSessionHas('status', 'Pembayaran Midtrans belum diterima.');
+        $check()
+            ->assertSessionHas('warning', 'Pembayaran Midtrans belum diterima.')
+            ->assertSessionMissing('status');
         $this->assertUnpaid($payment);
 
         $check()->assertSessionHas('error');
@@ -426,6 +493,74 @@ class MidtransPaymentTest extends TestCase
 
         $check()->assertSessionHas('status', 'Pembayaran Midtrans sudah diterima.');
         $this->assertSame('terkonfirmasi', $this->booking->fresh()->status);
+    }
+
+    public function test_unpaid_status_is_shown_as_a_warning(): void
+    {
+        $this->createPayment();
+        Http::fake([self::STATUS_ENDPOINT => Http::response(['status_code' => '404'], 404)]);
+
+        $html = $this->actingAs($this->customer)
+            ->followingRedirects()
+            ->post(route('customer.midtrans.sync', $this->booking))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<div class="[^"]*\bborder-warn bg-warn-light\b[^"]*\btext-warn-text"[^>]*>\s*Pembayaran Midtrans belum diterima\.\s*<\/div>/',
+            $html,
+        );
+        $this->assertSame(1, substr_count($html, 'Pembayaran Midtrans belum diterima.'));
+    }
+
+    public function test_status_is_checked_once_when_the_button_is_used(): void
+    {
+        $this->createPayment();
+        $detailUrl = route('customer.bookings.show', $this->booking);
+        Http::fake([self::STATUS_ENDPOINT => Http::response(['status_code' => '404'], 404)]);
+        $this->actingAs($this->customer);
+
+        $this->followingRedirects()
+            ->post(route('customer.midtrans.sync', $this->booking))
+            ->assertOk()
+            ->assertSee('Pembayaran Midtrans belum diterima.');
+        Http::assertSentCount(1);
+
+        // Kunjungan berikutnya, termasuk memuat ulang halaman, memeriksa status seperti biasa.
+        $this->get($detailUrl)->assertOk();
+        Http::assertSentCount(2);
+        $this->get($detailUrl)->assertOk();
+        Http::assertSentCount(3);
+    }
+
+    public function test_status_is_checked_once_when_midtrans_is_unreachable(): void
+    {
+        $this->createPayment();
+        Http::fake([self::STATUS_ENDPOINT => Http::failedConnection()]);
+
+        $this->actingAs($this->customer)
+            ->followingRedirects()
+            ->post(route('customer.midtrans.sync', $this->booking))
+            ->assertOk()
+            ->assertSee('Midtrans tidak merespons');
+
+        // Dua percobaan dari satu pemeriksaan.
+        Http::assertSentCount(2);
+    }
+
+    public function test_checking_one_booking_does_not_skip_the_check_of_another(): void
+    {
+        $this->createPayment();
+        $other = app(BookingService::class)
+            ->create($this->customer, $this->booking->court, now()->addDay()->toDateString(), 14, 15);
+        Http::fake([self::STATUS_ENDPOINT => Http::response(['status_code' => '404'], 404)]);
+        $this->actingAs($this->customer);
+
+        $this->post(route('customer.midtrans.sync', $other));
+        Http::assertNothingSent();
+
+        $this->get(route('customer.bookings.show', $this->booking))->assertOk();
+        Http::assertSentCount(1);
     }
 
     public function test_scheduler_confirms_paid_booking_instead_of_releasing_it(): void

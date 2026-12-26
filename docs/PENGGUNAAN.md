@@ -60,7 +60,7 @@ KapanMain memiliki tiga tema tampilan: **Terang** (bawaan, bilah atas *navy*), *
 2. **Memperbarui Profil**:
    - Ubah **Nama lengkap**, **Email**, atau **Nomor telepon (opsional)**.
    - Klik tombol **Simpan perubahan** hingga muncul notifikasi *"Profil berhasil diperbarui."*
-   - Di bagian bawah halaman **Profil**, Anda juga dapat menghapus akun secara permanen melalui bagian **Hapus akun** dengan memasukkan password konfirmasi. Akun yang masih memiliki venue atau riwayat booking tidak dapat dihapus; hubungi admin bila ingin menonaktifkannya.
+   - Di bagian bawah halaman **Profil**, Anda juga dapat menghapus akun secara permanen melalui bagian **Hapus akun** dengan memasukkan password konfirmasi. Akun yang masih memiliki venue atau riwayat booking tidak dapat dihapus; hubungi admin bila ingin menonaktifkannya. Bagian ini tidak tampil untuk akun admin karena akun admin tidak dapat dihapus.
 3. **Mengubah Password dan 2FA**:
    - Klik tab **Keamanan** (`/settings/security`) pada menu pengaturan (masukkan password Anda terlebih dahulu jika diminta konfirmasi).
    - Pada bagian **Perbarui password**, isi **Password saat ini**, **Password baru**, dan **Konfirmasi password**, lalu klik **Simpan**.
@@ -108,7 +108,7 @@ Sesaat setelah pemesanan dibuat, status booking adalah **Menunggu pembayaran**. 
 **Pilihan utama: Midtrans**
 1. Pada kartu **Bayar DP lewat Midtrans**, klik **Bayar DP dengan Midtrans**. Anda diarahkan ke halaman bayar Midtrans dengan nominal DP yang sudah terisi.
 2. Pilih metode bayar dan selesaikan pembayaran sebelum batas waktu. Jika halaman bayar tertutup, klik tombol yang sama; transaksi sebelumnya dibuka lagi selama masih berlaku.
-3. Setelah pembayaran diterima, status booking langsung menjadi **Terkonfirmasi** tanpa menunggu verifikasi pemilik. Jika belum berubah, klik **Cek status pembayaran**.
+3. Setelah pembayaran diterima, status booking langsung menjadi **Terkonfirmasi** tanpa menunggu verifikasi pemilik. Jika belum berubah, klik **Cek status pembayaran**. Bila pembayaran memang belum masuk, muncul peringatan kuning *"Pembayaran Midtrans belum diterima."*
 4. Selama aplikasi memakai mode Sandbox, kartu ini menampilkan *"Mode uji coba, tidak memakai uang asli"*.
 5. Tombol bayar tidak dapat dipakai bila sisa waktu kurang dari 1 menit. Bila Midtrans sedang bermasalah, gunakan pembayaran manual di bawah.
 6. Bila pembayaran baru masuk setelah booking **Kedaluwarsa** atau **Dibatalkan**, booking tidak aktif lagi dan muncul keterangan **Perlu pengembalian dana**. Hubungi venue untuk pengembaliannya.

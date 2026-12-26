@@ -122,6 +122,12 @@
             </div>
         @endif
 
+        @if (session('warning'))
+            <div class="rounded-lg border border-warn bg-warn-light px-4 py-3 text-sm font-medium text-warn-text" data-test="payment-warning">
+                {{ session('warning') }}
+            </div>
+        @endif
+
         @if ($alertError)
             <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 dark:border-danger-line dark:bg-danger-light dark:text-danger-text">
                 {{ $alertError }}

@@ -15,6 +15,12 @@ new class extends Component {
      */
     public function deleteUser(Logout $logout): void
     {
+        if (Auth::user()->isRole('admin')) {
+            $this->addError('account', 'Akun admin tidak dapat dihapus.');
+
+            return;
+        }
+
         $this->validate([
             'password' => $this->currentPasswordRules(),
         ]);

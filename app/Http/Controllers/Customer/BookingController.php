@@ -55,7 +55,9 @@ class BookingController extends Controller
     {
         Gate::authorize('view', $booking);
 
-        $expiry->syncAndRelease($booking);
+        if ($request->session()->get('payment_checked') !== $booking->id) {
+            $expiry->syncAndRelease($booking);
+        }
 
         $ownedBooking = $request->user()
             ->bookings()

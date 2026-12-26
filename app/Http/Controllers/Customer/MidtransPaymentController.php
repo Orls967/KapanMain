@@ -41,7 +41,11 @@ class MidtransPaymentController extends Controller
         Gate::authorize('view', $booking);
 
         $ownedBooking = $request->user()->bookings()->findOrFail($booking->id);
-        $response = redirect()->route('customer.bookings.show', $ownedBooking);
+
+        // Halaman detail yang terbuka setelah ini tidak perlu memeriksa status yang sama sekali lagi.
+        $response = redirect()
+            ->route('customer.bookings.show', $ownedBooking)
+            ->with('payment_checked', $ownedBooking->id);
 
         if (! $expiry->syncAndRelease($ownedBooking)) {
             return $response->with('error', 'Status pembayaran belum dapat dipastikan karena Midtrans tidak merespons. Coba lagi beberapa saat.');
@@ -52,8 +56,8 @@ class MidtransPaymentController extends Controller
             ->where('status', 'verified')
             ->exists();
 
-        return $response->with('status', $isPaid
-            ? 'Pembayaran Midtrans sudah diterima.'
-            : 'Pembayaran Midtrans belum diterima.');
+        return $isPaid
+            ? $response->with('status', 'Pembayaran Midtrans sudah diterima.')
+            : $response->with('warning', 'Pembayaran Midtrans belum diterima.');
     }
 }

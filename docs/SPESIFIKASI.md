@@ -26,7 +26,7 @@ Akun `is_active = false` tidak bisa login dan ditolak middleware.
 - Kode booking `KM-` + 8 karakter acak huruf besar/angka.
 - Nilai booking = jumlah `total_price` booking berstatus `terkonfirmasi` dan `selesai`.
 - DP diterima = jumlah `amount` payment berstatus `verified`, apa pun status booking-nya. Keduanya dihitung menurut tanggal bermain (`booking_date`).
-- Akun yang memiliki venue atau riwayat booking tidak dapat dihapus.
+- Akun yang memiliki venue atau riwayat booking tidak dapat dihapus. Akun admin tidak dapat dihapus dari halaman profil: bagian "Hapus akun" tidak tampil dan server menolaknya.
 
 ## Status booking
 `menunggu_pembayaran` → `menunggu_verifikasi` (pelanggan unggah DP) → `terkonfirmasi` (pemilik verifikasi) → `selesai` (pemilik, setelah jadwal lewat).
@@ -41,6 +41,7 @@ Akun `is_active = false` tidak bisa login dan ditolak middleware.
 ## Pembayaran Midtrans (Snap, bawaan mode Sandbox)
 - Midtrans adalah cara bayar DP utama. Unggah bukti manual tetap ada sebagai cadangan ("Pembayaran manual").
 - Semua panggilan lewat `App\Services\MidtransService` dengan HTTP client Laravel. Konfigurasi di `config/services.php` (`midtrans.server_key`, `midtrans.signature_key`, `midtrans.is_production`). Kunci tidak boleh tampil di view, log, atau pesan error.
+- Batas waktu panggilan: koneksi 8 detik, POST Snap 15 detik, GET status 12 detik. Koneksi gagal (`ConnectionException`) diulang satu kali setelah 300 ms; balasan apa pun dari Midtrans, termasuk 404, tidak diulang. Kunci `Cache::lock` per booking berlaku 40 detik supaya mencakup kedua percobaan.
 - `gross_amount` = `dp_amount`. `order_id` = kode booking + 8 karakter acak. Transaksi pending yang masih berlaku dipakai lagi, kecuali dibuat sebelum penolakan bukti manual terakhir.
 - `expiry` dan `page_expiry` = sisa menit sampai `expires_at`, dibulatkan ke bawah; `expiry.start_time` selalu dikirim. Sisa kurang dari 1 menit ditolak.
 - Header `X-Override-Notification` dikirim hanya bila host yang dipakai HTTPS dan bukan alamat IP atau localhost.
@@ -48,7 +49,7 @@ Akun `is_active = false` tidak bisa login dan ditolak middleware.
 - Data hanya berubah berdasarkan hasil GET status. Berhasil = `settlement`, atau `capture` dengan `fraud_status` `accept`: payment `verified` (`paid_at`, `payment_type` terisi, `verified_by` null) dan booking `terkonfirmasi`, dalam satu transaksi dengan `lockForUpdate`.
 - `expire` / `cancel` / `deny` / `failure`: payment `expired`, booking tidak diubah. GET status 404 = pelanggan belum memilih metode bayar, dianggap belum dibayar.
 - Booking `kedaluwarsa` atau `dibatalkan` tidak pernah dihidupkan lagi. Pembayaran yang masuk tetap `verified` dan kedua pihak melihat keterangan "Perlu pengembalian dana". Keterangan ini juga tampil bila pemilik membatalkan booking yang sudah dibayar lewat Midtrans, atau bila DP terbayar lebih dari sekali.
-- Status juga dicocokkan saat detail booking pelanggan dibuka, lewat tombol "Cek status pembayaran", dan sebelum booking dilepas.
+- Status juga dicocokkan saat detail booking pelanggan dibuka, lewat tombol "Cek status pembayaran", dan sebelum booking dilepas. Halaman detail yang terbuka tepat setelah tombol itu ditekan tidak memeriksa lagi; kunjungan biasa tetap memeriksa. Bila belum dibayar, tombol itu menampilkan "Pembayaran Midtrans belum diterima." sebagai peringatan kuning (token `warn`).
 
 ## Tampilan (acuan: wireframe laporan subbab 3.8, file di docs/wireframe/)
 

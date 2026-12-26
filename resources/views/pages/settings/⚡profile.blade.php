@@ -75,6 +75,10 @@ new #[Title('Pengaturan profil')] class extends Component {
     #[Computed]
     public function showDeleteUser(): bool
     {
+        if (Auth::user()->isRole('admin')) {
+            return false;
+        }
+
         return ! Auth::user() instanceof MustVerifyEmail
             || (Auth::user() instanceof MustVerifyEmail && Auth::user()->hasVerifiedEmail());
     }

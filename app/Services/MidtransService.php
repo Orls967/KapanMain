@@ -6,6 +6,7 @@ use App\Exceptions\MidtransException;
 use App\Models\Booking;
 use App\Models\Payment;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class MidtransService
 {
@@ -24,6 +26,16 @@ class MidtransService
     private const TIMEZONE = 'Asia/Jakarta';
 
     private const FAILED_STATUSES = ['expire', 'cancel', 'deny', 'failure'];
+
+    /** Pencarian DNS di server kadang memakan sekitar 5 detik. */
+    private const CONNECT_TIMEOUT = 8;
+
+    private const SNAP_TIMEOUT = 15;
+
+    private const STATUS_TIMEOUT = 12;
+
+    /** Harus lebih lama dari dua percobaan Snap beserta jedanya (2 x 15 detik + 0,3 detik). */
+    private const LOCK_SECONDS = 40;
 
     /**
      * Mengembalikan alamat halaman bayar Snap. Transaksi pending yang masih berlaku dipakai lagi.
@@ -34,7 +46,7 @@ class MidtransService
     public function startPayment(Booking $booking, string $finishUrl, ?string $notificationUrl): string
     {
         try {
-            return Cache::lock('midtrans-booking-'.$booking->id, 30)->block(
+            return Cache::lock('midtrans-booking-'.$booking->id, self::LOCK_SECONDS)->block(
                 15,
                 fn (): string => $this->reuseOrCreate($booking->fresh() ?? $booking, $finishUrl, $notificationUrl),
             );
@@ -145,7 +157,7 @@ class MidtransService
             $response = $this->send(
                 (string) $payment->order_id,
                 fn (PendingRequest $http) => $http
-                    ->timeout(10)
+                    ->timeout(self::SNAP_TIMEOUT)
                     ->withHeaders(array_filter(['X-Override-Notification' => $notificationUrl]))
                     ->post($this->snapUrl().'/snap/v1/transactions', [
                         'transaction_details' => [
@@ -186,7 +198,7 @@ class MidtransService
     {
         $response = $this->send(
             $orderId,
-            fn (PendingRequest $http) => $http->timeout(5)->get($this->apiUrl().'/v2/'.rawurlencode($orderId).'/status'),
+            fn (PendingRequest $http) => $http->timeout(self::STATUS_TIMEOUT)->get($this->apiUrl().'/v2/'.rawurlencode($orderId).'/status'),
         );
         $body = $response->json();
 
@@ -218,7 +230,14 @@ class MidtransService
         }
 
         try {
-            return $request(Http::withBasicAuth($serverKey, '')->acceptJson()->asJson()->connectTimeout(3));
+            return $request(
+                Http::withBasicAuth($serverKey, '')
+                    ->acceptJson()
+                    ->asJson()
+                    ->connectTimeout(self::CONNECT_TIMEOUT)
+                    // Hanya koneksi gagal yang diulang. Balasan Midtrans, termasuk 404, langsung diproses.
+                    ->retry(2, 300, fn (?Throwable $e): bool => $e instanceof ConnectionException, throw: false),
+            );
         } catch (HttpClientException) {
             Log::warning('Midtrans tidak dapat dihubungi.', ['order_id' => $orderId]);
 
@@ -294,7 +313,7 @@ class MidtransService
             return is_string($time)
                 ? Carbon::parse($time, self::TIMEZONE)->setTimezone(config('app.timezone'))
                 : Carbon::now();
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return Carbon::now();
         }
     }
